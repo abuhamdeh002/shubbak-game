@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SHUBBAK · شبّاك: press kit</title>
+<meta name="description" content="Press kit for SHUBBAK, a puzzle game played on your real desktop windows, by Musty Games, a solo studio.">
+<meta name="theme-color" content="#1A1C2C">
+<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="preload" href="../fonts/ReemKufi.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../fonts/ReadexPro.ttf" as="font" type="font/ttf" crossorigin>
+<!-- TODO at launch: make canonical, og:url and og:image absolute URLs on the real domain -->
+<link rel="canonical" href="./">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en">
+<meta property="og:url" content="./">
+<meta property="og:title" content="SHUBBAK · شبّاك: press kit">
+<meta property="og:description" content="Press kit for SHUBBAK, a puzzle game played on your real desktop windows, by Musty Games, a solo studio.">
+<meta property="og:image" content="../assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../site.css">
+<style>
+  /* press kit only: the fact sheet and the download grid */
+  .kit section { padding-block: clamp(36px, 5vw, 56px); border-bottom: 1px solid oklch(var(--ink-lch) / .1); }
+  .kit section:last-of-type { border-bottom: 0; }
+  .kit h2 { margin-bottom: 16px; }
+  .sheet { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; }
+  .sheet dt { color: var(--ink-soft); }
+  .sheet dd { margin: 0; min-width: 0; overflow-wrap: break-word; }
+  .kit ul { padding-inline-start: 20px; margin: 0; }
+  .kit li { margin-bottom: 6px; }
+  .downloads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+  .downloads a { display: block; text-decoration: none; color: var(--ink); }
+  .downloads a:hover .shot { box-shadow: 0 0 0 2px var(--red), 0 10px 30px oklch(var(--ink-lch) / .22); }
+  .downloads span { display: block; font-size: .875rem; font-variant-numeric: slashed-zero; color: var(--ink-soft); margin-top: 6px; }
+  .logo-ink { background: var(--ink); }
+  .logo-bone { background: var(--bone); box-shadow: inset 0 0 0 1px oklch(var(--ink-lch) / .15); }
+  .logo-ink img, .logo-bone img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; padding: 16px; }
+  .gap-note { color: var(--accent); font-size: .9375rem; }
+  @media (max-width: 520px) { .sheet { grid-template-columns: 1fr; gap: 2px; } .sheet dd { margin-bottom: 10px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <h1><img src="../assets/logo.png" alt="SHUBBAK · شبّاك" width="881" height="619" fetchpriority="high"></h1>
+    <p class="tagline">press kit</p>
+    <p class="lede">A puzzle game played on your real desktop windows. Drag them to build a Palestinian boy’s road home.</p>
+    <p class="lede" lang="ar" dir="rtl">لعبة ألغاز تُلعب على نوافذ سطح مكتبك الحقيقية: اسحبها لتبني لصبيٍّ فلسطينيّ طريقه إلى الدار.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://store.steampowered.com/search/?term=shubbak">Wishlist on Steam</a>
+    </div>
+  </div>
+</header>
+<div class="stitches" aria-hidden="true"></div>
+
+<main id="main" class="kit">
+  <div class="wrap-narrow">
+
+  <section aria-labelledby="facts-title">
+    <p class="caption">Fact sheet</p>
+    <h2 id="facts-title">The facts</h2>
+    <dl class="sheet">
+      <dt>Studio</dt><dd><span translate="no">Musty Games</span> (self-published)</dd>
+      <dt>Developer</dt><dd>Mustafa Ahmad Abuhamdeh, solo developer at Musty Games</dd>
+      <dt>Release</dt><dd>Coming to Steam (Windows). Date to be announced.</dd>
+      <dt>Price</dt><dd><span translate="no">$4.99</span> (<span translate="no">$2.99</span> in launch week), with regional pricing</dd>
+      <dt>Demo</dt><dd>Free: Acts I–III, up to Bethlehem</dd>
+      <dt>Languages</dt><dd>160 languages: English and Arabic by the maker, the rest machine-translated (full right-to-left interface)</dd>
+      <dt>Length</dt><dd>104 puzzles in 14 acts, plus a finale on your own desktop</dd>
+      <dt>Engine</dt><dd>Godot 4 (open source)</dd>
+      <dt>Privacy</dt><dd>Reads only where your windows are, never their titles, contents or pixels. On levels that use your windows it also notices his movement keys (arrows, A, D, W, Space) while another window is in front, and no other key. No network code of its own; on Steam, Steam keeps your finish (an achievement, the global finish count, your finish time) and shows friends which act you are in. Window and key reading can be turned off in Settings. The helper (<code>winrects.exe</code>) also checks a window's class name, only to skip the desktop and taskbar. <a href="../privacy/">Full privacy notice</a>.</dd>
+      <dt>Streaming and video</dt><dd>Stream it and record it; no need to ask. We are still confirming the music licence, so we can’t yet promise monetized videos will be free of automated music claims. We will update this line.</dd>
+      <dt>Press contact</dt><dd class="gap-note">A press email is coming soon.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="about-title">
+    <p class="caption">Description</p>
+    <h2 id="about-title">Your windows are the level</h2>
+    <p>Your desktop is his world. Every window you open is a hole into it: drag one under him and he can stand on it, and the window on top decides what is real. Windows of <strong>the past</strong> show the village whole again; windows of <strong>the night</strong> reveal stairs only the dark remembers. Kneel, and the window under him takes root: <em>sumud</em>, holding your ground.</p>
+    <p>He carries his grandmother’s key through Battir, Yafa, Haifa, Bethlehem, al-Quds, Nablus, al-Khalil, al-Lidd and Gaza. In the last level he steps onto your real desktop, and you build his stairs out of your own apps.</p>
+    <p>A short prologue tells of the Nakba and of al-Lidd in July 1948; the outro speaks of Gaza today, with dated sources. There are no instruments: the only music is one wordless choir, slowed and softened, with a woman’s hum rising out of it.</p>
+  </section>
+
+  <section aria-labelledby="features-title">
+    <p class="caption">Features</p>
+    <h2 id="features-title">What’s in the game</h2>
+    <ul>
+      <li>Your real windows are the level: drag, stack, resize and close them.</li>
+      <li>Three times at once: the present, the past and the night, each a different kind of window.</li>
+      <li>Sumud: hold your ground and the window takes root.</li>
+      <li>A finale on your own desktop.</li>
+      <li>160 languages (English and Arabic by the maker, the rest machine-translated), with Arabic-first typography (Reem Kufi, Readex Pro).</li>
+      <li>14 letters from Sitti, in English and Palestinian Arabic, and a book of 14 tatreez motifs.</li>
+      <li>Comfort options: reduce motion, text size, low detail, keyboard control of every window, and partial controller support.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="dev-title">
+    <p class="caption">Developer</p>
+    <h2 id="dev-title">About the developer</h2>
+    <p>SHUBBAK is my first game: a game about home, memory, and a family’s key.</p>
+    <p lang="ar" dir="rtl" class="ar-line">«شبّاك» لعبتي الأولى: لعبة عن الدار والذاكرة ومفتاح العائلة.</p>
+  </section>
+
+  <section aria-labelledby="sources-title">
+    <p class="caption">Sources</p>
+    <h2 id="sources-title">Sources used in the game</h2>
+    <p>Gaza: Ministry of Health in Gaza via UN OCHA situation reports (dated in the game). Nakba: UN and UNRWA. Al-Lidd and al-Ramla, July 1948: historians’ estimates (Benny Morris, Walid Khalidi). Tatreez: UNESCO Intangible Cultural Heritage list, 2021.</p>
+  </section>
+
+  </div>
+
+  <section class="wrap" aria-labelledby="shots-title">
+    <p class="caption">Screenshots</p>
+    <h2 id="shots-title">Screenshots (open one for the 1920×1080 PNG)</h2>
+    <div class="downloads">
+      <a href="../steam_screenshots/screenshot_01_shubbak.png"><div class="shot"><img src="../assets/01_shubbak.jpg" alt="The title window: SHUBBAK in English and Arabic over old houses and olive trees." width="1600" height="900" loading="lazy"></div><span>01 · the title</span></a>
+      <a href="../steam_screenshots/screenshot_03_key.png"><div class="shot"><img src="../assets/03_key.jpg" alt="Level 30, The Key: a window of the past over the old house." width="1600" height="900" loading="lazy"></div><span>02 · the key</span></a>
+      <a href="../steam_screenshots/screenshot_04_sumud.png"><div class="shot"><img src="../assets/04_sumud.jpg" alt="Level 31, Sumud: a rooted window of the past." width="1600" height="900" loading="lazy"></div><span>03 · sumud</span></a>
+      <a href="../steam_screenshots/screenshot_05_gaza.png"><div class="shot"><img src="../assets/05_gaza.jpg" alt="Level 39, Gaza: a night window with glowing stairs up to the sea." width="1600" height="900" loading="lazy"></div><span>04 · gaza</span></a>
+      <a href="../steam_screenshots/screenshot_02_dawn.png"><div class="shot"><img src="../assets/02_dawn.jpg" alt="Level 20, Dawn: present, past and night windows side by side." width="1600" height="900" loading="lazy"></div><span>05 · dawn</span></a>
+      <a href="../steam_screenshots/screenshot_06_haifa.png"><div class="shot"><img src="../assets/06_haifa.jpg" alt="Level 22, Haifa: terraced gardens down to the sea." width="1600" height="900" loading="lazy"></div><span>06 · haifa</span></a>
+      <a href="../steam_screenshots/screenshot_07_bethlehem.png"><div class="shot"><img src="../assets/07_bethlehem.jpg" alt="Level 17, Bethlehem: the old town climbs in steps." width="1600" height="900" loading="lazy"></div><span>07 · bethlehem</span></a>
+      <a href="../steam_screenshots/screenshot_08_lydd.png"><div class="shot"><img src="../assets/08_lydd.jpg" alt="Level 38, Lydd: a ladder, the past and the night, used in order." width="1600" height="900" loading="lazy"></div><span>08 · lydd</span></a>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="logos-title">
+    <p class="caption">Logos and capsules</p>
+    <h2 id="logos-title">Logos and capsules</h2>
+    <div class="downloads">
+      <a href="../steam_capsules/library_logo_1280x720.png"><div class="shot logo-ink"><img src="../steam_capsules/library_logo_1280x720.png" alt="The SHUBBAK logo in bone, for dark backgrounds." width="1280" height="720" loading="lazy"></div><span>Logo, light (PNG, transparent)</span></a>
+      <a href="../steam_capsules/logo_dark_on_light.png"><div class="shot logo-bone"><img src="../steam_capsules/logo_dark_on_light.png" alt="The SHUBBAK logo in ink, for light backgrounds." width="1280" height="720" loading="lazy"></div><span>Logo, dark (PNG, transparent)</span></a>
+      <a href="../steam_capsules/main_capsule_1232x706.png"><div class="shot"><img src="../assets/og.jpg" alt="The main Steam capsule: the logo over a scene from the game." width="1200" height="688" loading="lazy"></div><span>Main capsule (1232×706 PNG)</span></a>
+      <a href="../brand/musty-games/musty-games_lockup-stacked_white.png"><div class="shot logo-ink"><img src="../brand/musty-games/musty-games_lockup-stacked_white.png" alt="The Musty Games studio logo in white, for dark backgrounds." width="1024" height="1024" loading="lazy"></div><span>Studio logo, light (PNG, transparent)</span></a>
+      <a href="../brand/musty-games/musty-games_lockup-stacked_black.png"><div class="shot logo-bone"><img src="../brand/musty-games/musty-games_lockup-stacked_black.png" alt="The Musty Games studio logo in black, for light backgrounds." width="1024" height="1024" loading="lazy"></div><span>Studio logo, dark (PNG, transparent)</span></a>
+      <a href="../brand/musty-games/musty-games_logo_final.zip"><div class="shot logo-ink"><img src="../brand/musty-games/musty-games_mark_orange.png" alt="The Musty Games mark: an M whose right leg is a key, in orange." width="1024" height="1024" loading="lazy"></div><span>Studio logo kit (ZIP: SVG, PNG, icons)</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="stitches" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="tag-line">every window is a way home · <span lang="ar" dir="rtl">كلّ شبّاك دربٌ إلى الدار</span></p>
+    <ul>
+      <li><a href="../index.html">Website</a></li>
+      <li><a href="../ar/">العربية</a></li>
+      <li><a href="../privacy/">Privacy</a></li>
+    </ul>
+    <p class="studio-logo"><img src="../assets/musty-games_logo.svg" alt="Musty Games" width="119" height="40" loading="lazy" translate="no"></p>
+    <p>© 2026 <span translate="no">Musty Games</span> (Mustafa Ahmad Abuhamdeh). Screenshots and logos may be used to write about the game.</p>
+  </div>
+</footer>
+</body>
+</html>

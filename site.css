@@ -1,0 +1,450 @@
+/* SHUBBAK · شبّاك website. Tokens and rules from DESIGN.md. */
+
+@font-face {
+  font-family: "Readex Pro";
+  src: url("fonts/ReadexPro.ttf") format("truetype");
+  font-weight: 160 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Reem Kufi";
+  src: url("fonts/ReemKufi.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  /* One hue per colour family; every shade and alpha is built from it (oklch). */
+  --ink-h: 278; --red-h: 32; --olive-h: 119; --bone-h: 86; --sepia-h: 82;
+  --ink-lch: .2324 .031 var(--ink-h);
+  --deep-lch: .1909 .0246 var(--ink-h);  /* desk and tunnel: ink, one step deeper */
+  --shade-lch: .13 .02 var(--ink-h);     /* shadows: ink-tinted, never flat black */
+  --bone-lch: .9418 .0201 var(--bone-h);
+  --red-lch: .6404 .2059 var(--red-h);
+  --olive-lch: .4455 .0762 var(--olive-h);
+  --ink: oklch(var(--ink-lch));
+  --deep: oklch(var(--deep-lch));
+  --bone: oklch(var(--bone-lch));
+  --paper: oklch(.9443 .0306 var(--bone-h)); /* tatreez card */
+  --red: oklch(var(--red-lch));           /* stitches, focus, one primary. Never body text on bone. */
+  --red-press: oklch(.559 .1837 var(--red-h));
+  --accent: oklch(.489 .1635 var(--red-h));       /* red text on bone, 5.75:1 */
+  --accent-night: oklch(.7564 .1475 var(--red-h)); /* red text on ink, 7.28:1 */
+  --sepia: oklch(.7507 .1295 var(--sepia-h));
+  --sepia-paper: oklch(.9006 .058 var(--sepia-h));
+  --phosphor: #74E8D4;
+  --night: #161C35;
+  --olive: oklch(var(--olive-lch));
+  --olive-light: oklch(.6741 .1095 var(--olive-h));
+  --lamp-lch: .777 .1412 61.95;
+  --lamp: oklch(var(--lamp-lch));
+  --ink-soft: oklch(var(--ink-lch) / .72);   /* secondary text on bone, ≥4.5:1 */
+  --bone-soft: oklch(var(--bone-lch) / .78); /* secondary text on ink, ≥4.5:1 */
+  --wrap: 1120px;
+  --gutter: 48px;
+  --r: 3px;
+  --fast: .16s cubic-bezier(.33, 1, .68, 1);
+  --base: .25s cubic-bezier(.33, 1, .68, 1);
+  --stitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M6 0.5 9.5 4 6 7.5 2.5 4Z' fill='%23EF4A2F'/%3E%3Cpath d='M15 1.5l5 5M20 1.5l-5 5' stroke='%23EF4A2F' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+@media (pointer: fine) { html { overscroll-behavior: none; } }
+
+body {
+  margin: 0;
+  background: var(--bone);
+  color: var(--ink);
+  font: 400 1rem/1.65 "Readex Pro", "Segoe UI", system-ui, sans-serif;
+  -webkit-tap-highlight-color: oklch(var(--red-lch) / .2);
+  touch-action: manipulation;
+  overflow-x: clip; /* clip, not hidden: keeps sticky working */
+}
+
+img { display: block; max-width: 100%; height: auto; }
+
+h1, h2, h3 {
+  font-family: "Reem Kufi", "Readex Pro", sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 0;
+}
+h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); }
+h3 { font-size: 1.3rem; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid oklch(var(--red-lch) / .85);
+  outline-offset: 3px;
+  border-radius: var(--r);
+}
+
+.wrap { width: min(var(--wrap), 100% - var(--gutter)); margin-inline: auto; }
+.wrap-narrow { width: min(760px, 100% - var(--gutter)); margin-inline: auto; }
+
+/* IDs, codes and numbering: a slashed zero never reads as O (both site fonts have "zero"). */
+code, kbd, samp, .chapter-num { font-variant-numeric: slashed-zero; }
+
+/* Latin-only spaced caps; Arabic gets no spacing (DESIGN §3). */
+.caption {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+[dir="rtl"] .caption,
+.caption:lang(ar) { letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+.on-ink .caption { color: var(--accent-night); }
+
+.ar-line { font-family: "Readex Pro", sans-serif; font-size: 1.25rem; }
+
+/* Skip link */
+.skip {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 12px;
+  transform: translateY(-80px);
+  z-index: 100;
+  background: var(--bone);
+  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: var(--r);
+  font-weight: 600;
+  transition: transform var(--fast);
+}
+.skip:focus-visible { transform: none; }
+
+/* Header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: oklch(var(--ink-lch) / .94);
+  color: var(--bone);
+  padding-top: env(safe-area-inset-top);
+}
+.top .wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+}
+.brand {
+  font-family: "Reem Kufi", sans-serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--bone);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.top nav { margin-inline-start: auto; min-width: 0; }
+.top nav ul {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.top nav a {
+  display: block;
+  color: var(--bone);
+  text-decoration: none;
+  font-size: .875rem;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  white-space: nowrap;
+  transition: background-color var(--fast), color var(--fast);
+}
+.top nav a:hover { background: oklch(var(--red-lch) / .18); }
+.top nav .lang { border: 1px solid oklch(var(--bone-lch) / .35); }
+@media (max-width: 720px) {
+  .top nav li:not(.keep) { display: none; }
+}
+
+/* Buttons (DESIGN §6) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--r);
+  font: 600 1rem/1.2 "Readex Pro", sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid oklch(var(--bone-lch) / .35);
+  border-bottom-width: 2px;
+  color: var(--bone);
+  background: transparent;
+  transition: background-color var(--fast), border-color var(--fast), box-shadow var(--fast), transform var(--fast), color var(--fast);
+}
+.btn:hover {
+  background: oklch(var(--red-lch) / .18);
+  border-color: var(--red);
+  box-shadow: inset 0 -1px 0 var(--red); /* underline thickens 2 → 3 px, no layout shift */
+  transform: translateY(-1px);
+}
+.btn:active { background: oklch(var(--red-lch) / .38); transform: none; }
+.btn-primary { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.btn-primary:hover { background: var(--red); color: var(--ink); border-color: var(--red); }
+.btn-primary:active { background: var(--red-press); border-color: var(--red-press); }
+.btn-ink { color: var(--ink); border-color: oklch(var(--ink-lch) / .35); }
+.btn-ink:hover { color: var(--ink); }
+
+/* Hero */
+.hero {
+  position: relative;
+  color: var(--bone);
+  background: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.hero-bg img {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: .38;
+}
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* eased (smoothstep) fade from solid ink, not a straight ramp */
+  background: linear-gradient(180deg, var(--ink) 0% 38%, oklch(var(--ink-lch) / .91) 46%, oklch(var(--ink-lch) / .73) 54%, oklch(var(--ink-lch) / .54) 62%, oklch(var(--ink-lch) / .45) 70%, oklch(var(--ink-lch) / .7) 100%);
+}
+.hero .wrap {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-block: clamp(40px, 8vw, 96px) clamp(48px, 8vw, 88px);
+}
+.hero h1 { margin: 0; }
+.hero h1 img { width: min(520px, 78vw); }
+.tagline {
+  font-family: "Reem Kufi", sans-serif;
+  font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem);
+  margin: 28px 0 4px;
+}
+.tagline-ar { font-size: 1.3rem; margin: 0 0 18px; color: var(--bone-soft); }
+.hero .lede { max-width: 620px; font-size: 1.125rem; color: var(--bone); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }
+.meta {
+  margin: 22px 0 0;
+  font-size: .875rem;
+  color: var(--bone-soft);
+}
+
+/* Stitch row: once per surface */
+.stitches {
+  height: 8px;
+  background: var(--stitch) repeat-x center / 24px 8px;
+  opacity: .9;
+}
+
+/* Sections */
+section { padding-block: clamp(56px, 8vw, 96px); }
+.on-ink { background: var(--ink); color: var(--bone); }
+.on-ink a { color: var(--accent-night); }
+.on-sepia { background: var(--sepia-paper); }
+.section-head { max-width: 680px; margin-bottom: 36px; }
+.section-head p { color: var(--ink-soft); font-size: 1.0625rem; }
+.on-ink .section-head p { color: var(--bone-soft); }
+
+/* Window card (DESIGN §5) */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.window {
+  background: var(--bone);
+  color: var(--ink);
+  border: 2px solid var(--olive);
+  border-radius: var(--r);
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 6px 20px oklch(var(--ink-lch) / .16);
+}
+.window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 24px;
+  padding-inline: 10px;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: .75rem;
+}
+.window-bar .tag {
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-size: .75rem;
+  padding: 0 6px;
+  border-radius: 2px;
+}
+.tag-past { background: var(--sepia); color: var(--ink); }
+.tag-night { background: var(--phosphor); color: var(--night); }
+.tag-now { background: var(--bone); color: var(--ink); }
+.tag-root { background: var(--olive-light); color: var(--ink); }
+.window .stitches { opacity: .7; height: 6px; background-size: 18px 6px; }
+.window-body { padding: 16px; }
+.window-body h3 { margin-bottom: 6px; }
+.window-body p { margin: 0; color: var(--ink-soft); overflow-wrap: break-word; }
+.window.past { background: var(--sepia-paper); }
+.window.night { background: var(--night); color: var(--bone); }
+.window.night .window-body p { color: var(--bone-soft); }
+
+/* Shot frame */
+figure { margin: 0; }
+.shot {
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: 0 10px 30px oklch(var(--ink-lch) / .22);
+}
+.shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+figcaption { font-size: .875rem; color: var(--ink-soft); margin-top: 10px; }
+.on-ink figcaption { color: var(--bone-soft); }
+
+.feature-shot { margin-top: 40px; }
+
+/* Split rows */
+.split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
+}
+.split + .split { margin-top: clamp(48px, 7vw, 80px); }
+.split > * { min-width: 0; }
+@media (max-width: 820px) { .split { grid-template-columns: 1fr; } }
+
+/* Story */
+.letter {
+  background: var(--bone);
+  border-inline-start: 3px solid var(--red);
+  padding: 20px 24px;
+  border-radius: var(--r);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.letter p:last-child { margin: 0; }
+/* Hang the opening quote mark so the text, not the mark, sits on the edge (mirrors in RTL). */
+.letter p:not(.sig) { hanging-punctuation: first; }
+@supports not (hanging-punctuation: first) {
+  .letter p:not(.sig) { text-indent: -.45em; }
+  .letter p:not(.sig):lang(ar) { text-indent: -.49em; }
+}
+.letter .sig { color: var(--ink-soft); font-size: .9375rem; margin-top: 10px; }
+.tatreez-img { max-width: min(360px, 100%); border-radius: var(--r); box-shadow: 0 10px 30px oklch(var(--ink-lch) / .2); }
+.sources { font-size: .875rem; color: var(--ink-soft); }
+
+/* Voice */
+.voice {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+.voice audio { width: 100%; height: 44px; border-radius: var(--r); }
+.voice .note { font-size: .9375rem; color: var(--bone-soft); }
+
+/* Features list */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 40px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.facts li {
+  padding: 14px 0;
+  border-bottom: 1px solid oklch(var(--ink-lch) / .14);
+}
+.facts strong { display: block; font-weight: 600; }
+.facts span { color: var(--ink-soft); }
+
+/* Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.gallery a {
+  display: block;
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: transform var(--fast), box-shadow var(--fast);
+}
+.gallery a:hover { transform: translateY(-2px); box-shadow: 0 10px 28px oklch(var(--shade-lch) / .35); }
+.gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* Maker */
+.maker { text-align: center; }
+.maker p { color: var(--ink-soft); }
+.maker .name { font-family: "Reem Kufi", sans-serif; font-size: 1.5rem; color: var(--ink); margin-bottom: 4px; }
+
+/* Footer */
+.foot {
+  background: var(--ink);
+  color: var(--bone-soft);
+  font-size: .875rem;
+  padding-block: 40px calc(40px + env(safe-area-inset-bottom));
+}
+.foot .wrap { display: grid; gap: 14px; }
+.foot ul { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 0; padding: 0; }
+.foot a { color: var(--bone); }
+.foot .tag-line { font-family: "Reem Kufi", sans-serif; color: var(--bone); font-size: 1.05rem; }
+.foot .studio-logo { margin: 6px 0 0; }
+.foot .studio-logo img { display: block; height: 40px; width: auto; }
+
+/* Enter like paper settling (DESIGN §7). Only when JS is on and motion is fine. */
+.js .settle { opacity: 0; transform: translateY(10px); transition: opacity .9s cubic-bezier(.33, 1, .68, 1), transform .9s cubic-bezier(.33, 1, .68, 1); }
+.js .settle.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+  .js .settle { opacity: 1; transform: none; }
+  .btn:hover, .gallery a:hover { transform: none; }
+}
+
+/* RTL tweaks */
+[dir="rtl"] body, body[dir="rtl"] { font-size: 1.0625rem; }
+[dir="rtl"] .window-bar .tag { letter-spacing: 0; text-transform: none; }
+
+/* Reem Kufi has a narrow space: open it up, more so in Arabic where words otherwise run together. */
+h1, h2, h3, .tagline, .brand, .maker .name, .foot .tag-line { word-spacing: .12em; }
+[dir="rtl"] h2, [dir="rtl"] .tagline, [dir="rtl"] .maker .name, [dir="rtl"] .foot .tag-line,
+[dir="rtl"] .brand { word-spacing: .3em; line-height: 1.45; }
+/* Small Arabic headings read better in Readex Pro bold (same fix as the game's settings). */
+[dir="rtl"] h3 { font-family: "Readex Pro", sans-serif; font-weight: 600; font-size: 1.2rem; }
+[dir="rtl"] [lang="en"] { word-spacing: normal; }
