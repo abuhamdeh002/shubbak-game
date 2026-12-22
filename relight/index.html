@@ -11,7 +11,7 @@
 <meta property="og:image:alt" content="SHUBBAK · شبّاك key art">
 <meta name="twitter:title" content="Relight Jaffa · SHUBBAK · شبّاك">
 <meta name="twitter:description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
-<link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="icon" href="../assets/icon.png?v=2" type="image/png">
 <link rel="canonical" href="https://abuhamdeh002.github.io/shubbak-game/relight/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en">
@@ -100,7 +100,7 @@ a { color: var(--accent-night); }
   <p class="count" id="count" aria-live="polite">No windows lit yet.</p>
   <form id="find">
     <label for="n">Your finish number is your window. The game tells you it in the credits.</label>
-    <input id="n" name="n" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 4504">
+    <input id="n" name="n" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 204">
     <button type="submit">Find my window</button>
     <button type="button" class="quiet" id="share" hidden>Copy link</button>
   </form>
@@ -136,36 +136,54 @@ function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>>
 
 // ---- the skyline, in a 1600 x 900 world: old Jaffa on its hill over the sea --------------------------
 const W = 1600, H = 900, SEA = 720;
-// About a third of plain houses wear red tiles, rising ROOF over the front. Same rule as blender/layout.py red_roof().
-const ROOF = 9, redRoof = (b) => !b.dome && !b.kind && (b.x * 31 + b.w * 17 + b.row * 7) % 10 < 3;
-function hill(x) { const c = 820, w = 560; const k = Math.max(0, 1 - ((x - c) / w) ** 2); return SEA - 40 - 230 * k; }
+// Same city as blender/layout.py, number for number. Change one, change both, and render again.
+const ROWS = 9, FLOOR = 13;      // rows of houses from the hilltop (0) to the shore (8); a storey's height
+const PW = 4, PH = 6.5;          // a window pane
+const ROOF = 9;                  // how far a red roof rises over its house front
+const PALMS = [470, 600, 730, 860, 990, 1120];   // on the quay, in front of the houses
+// the ground line of the top row: the hill's outline
+function hill(x) { const k = Math.max(0, 1 - ((x - 820) / 640) ** 2); return SEA - 34 - 235 * k; }
 function build() {
   const r = rng(SEED), houses = [];
-  // six rows of houses climbing the hill, the back rows highest (drawn first)
-  for (let row = 5; row >= 0; row--) {
-    for (let x = 20 + Math.floor(r() * 30); x < W - 20;) {
-      const w = 30 + Math.floor(r() * 44), base = hill(x + w / 2) + 10 + row * 22;
-      const h = 50 + Math.floor(r() * 60) + (5 - row) * 16;
-      houses.push({ x, y: base - h, w, h, dome: r() < .14, row });
-      x += w - 2 + Math.floor(r() * 6);
+  for (let row = 0; row < ROWS; row++) {
+    for (let x = 6 + Math.floor(r() * 30); x < W - 20;) {
+      const w = 26 + Math.floor(r() * 26), up = 1 - row / (ROWS - 1), floors = 2 + Math.floor(r() * (row > 5 ? 2 : 3));
+      const base = SEA - 14 - up * (SEA - 14 - hill(x + w / 2)), h = floors * FLOOR + 6;
+      const dome = r() < .14, red = r() < .34 && !dome;
+      houses.push({ x, y: base - h, w, h, dome, red, row, floors, wins: [] });
+      x += w + (r() < .3 ? 8 + Math.floor(r() * 14) : Math.floor(r() * 3));
     }
   }
   // landmarks: the clock tower, St Peter's bell tower, the al-Bahr mosque minaret and dome
   const marks = [
-    { x: 690, y: hill(700) - 210, w: 34, h: 210, kind: "clock" },
-    { x: 905, y: hill(915) - 250, w: 30, h: 250, kind: "bell" },
-    { x: 1040, y: hill(1045) - 190, w: 16, h: 190, kind: "minaret" },
+    { x: 690, y: hill(700) - 150, w: 26, h: 150, kind: "clock", wins: [] },
+    { x: 905, y: hill(915) - 165, w: 28, h: 165, kind: "bell", wins: [] },
+    { x: 1040, y: hill(1045) - 150, w: 12, h: 150, kind: "minaret", wins: [] },
   ];
-  // every window slot, then one fixed shuffle: slot order = lighting order
-  const slots = [];
-  for (const b of houses.concat(marks)) {
-    const cw = b.kind ? 8 : 7, rh = b.kind ? 14 : 10;
-    for (let yy = b.y + 8; yy < b.y + b.h - 4; yy += rh)
-      for (let xx = b.x + 4; xx < b.x + b.w - 6; xx += cw) slots.push({ x: xx, y: yy });
-  }
+  const drawn = marks.concat(houses), slots = [];   // back to front
+  // behind a house further down the hill, or behind a palm on the quay
+  const hidden = (X, Y, n) => drawn.slice(n + 1).some((c) => {
+    const top = c.y - (c.red ? ROOF + 1 : c.dome ? c.w * .32 + 1 : 3);
+    return X + PW + 1 > c.x - 1 && X - 1 < c.x + c.w + 1 && Y + PH + 1.5 > top;
+  }) || PALMS.some((p) => Math.abs(X + 2 - p) < 17 && Y > SEA - 72);
+  drawn.forEach((b, n) => {
+    const spots = [];
+    if (b.kind) for (let k = 0; k < 5; k++) spots.push([b.x + b.w / 2 - 2, b.y + 30 + 18 * k]);
+    else {
+      const cols = Math.floor((b.w - 4) / 11);
+      for (let f = 0; f < b.floors; f++) for (let c = 0; c < cols; c++) spots.push([b.x + b.w / cols * (c + .5) - 2, b.y + 5 + FLOOR * f]);
+    }
+    for (const [x, y] of spots) {
+      const blank = r() < .1, t = r();   // some walls stay blank; every lamp has its own warmth
+      if (blank || hidden(x, y, n)) continue;
+      const s = { x, y, t }; b.wins.push(s); slots.push(s);
+    }
+  });
+  // one fixed shuffle: slot order = lighting order
   for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+  slots.forEach((s, i) => { s.i = i; });
   const stars = Array.from({ length: 140 }, () => ({ x: r() * W, y: r() * 420, s: r() }));
-  return { houses, marks, slots, stars };
+  return { houses, marks, slots, stars, drawn };
 }
 const CITY = build();
 // window N (1-based) -> its slot. Past the last slot the city fills again, a second light in the same windows.
@@ -216,20 +234,13 @@ function addWindows() {
   const g = glows.getContext("2d"), m = cuts.getContext("2d");
   for (; drawn < Math.min(Math.floor(shown), CITY.slots.length); drawn++) {
     const s = CITY.slots[drawn];
-    g.drawImage(glow, (s.x - 5.5) * Q, (s.y - 4.5) * Q, 14 * Q, 14 * Q); m.fillRect((s.x - .25) * Q, (s.y - .25) * Q, 3.5 * Q, 5.5 * Q);
+    g.drawImage(glow, (s.x - 8) * Q, (s.y - 6.75) * Q, 20 * Q, 20 * Q); m.fillRect((s.x - .25) * Q, (s.y - .25) * Q, (PW + .5) * Q, (PH + .5) * Q);
   }
 }
 // ---- zoomed in, the video is soft: the city is drawn sharp from its own plan, wall by wall, window by window --
 // Back first, as the 3D city stands: the landmarks, then the rows from up the hill down to the shore.
-const PLAN = (() => {
-  const at = new Map(CITY.slots.map((s, i) => [s.x + "," + s.y, i]));
-  return CITY.marks.concat([0, 1, 2, 3, 4, 5].flatMap((r) => CITY.houses.filter((b) => b.row === r))).map((b) => {
-    const cw = b.kind ? 8 : 7, rh = b.kind ? 14 : 10, wins = [];
-    for (let yy = b.y + 8; yy < b.y + b.h - 4; yy += rh)
-      for (let xx = b.x + 4; xx < b.x + b.w - 6; xx += cw) wins.push({ x: xx, y: yy, i: at.get(xx + "," + yy) });
-    return { b, wins, tone: null };
-  });
-})();
+const LAMPS = ["#E98B42", "#F7A957", "#FFC877"];   // low, amber, bright
+const PLAN = CITY.drawn.map((b) => ({ b, wins: b.wins, tone: null }));
 let toned = false;
 // each wall takes its colour from the rendered city, read once from the poster where the wall is plain
 function tone() {
@@ -241,12 +252,12 @@ function tone() {
     const o = (Math.round((h.b.y + 4) * 1.2) * 1920 + Math.round((h.b.x + 2) * 1.2)) * 4;
     h.tone = [px[o], px[o + 1], px[o + 2]].map((v) => Math.min(255, v * 1.25 + 6));   // the top edge sits a shade darker than the wall
     const q = (Math.round((h.b.y - ROOF / 2) * 1.2) * 1920 + Math.round((h.b.x + h.b.w / 2) * 1.2)) * 4;
-    if (redRoof(h.b)) h.roof = `rgb(${[px[q], px[q + 1], px[q + 2]].map((v) => Math.min(255, v * 1.2 + 4)).join()})`;
+    if (h.b.red) h.roof = `rgb(${[px[q], px[q + 1], px[q + 2]].map((v) => Math.min(255, v * 1.2 + 4)).join()})`;
   }
   toned = true;
 }
-// a window sits inside its 3 x 5 slot, a little smaller, so each keeps a strip of wall around it
-function pane(x, y) { cx.moveTo(x + .5, y + 4.6); cx.lineTo(x + .5, y + 1.6); cx.arc(x + 1.5, y + 1.6, 1, Math.PI, 0); cx.lineTo(x + 2.5, y + 4.6); cx.closePath(); }
+// an arched pane
+function pane(x, y) { const r = PW / 2; cx.moveTo(x, y + PH); cx.lineTo(x, y + r); cx.arc(x + r, y + r, r, Math.PI, 0); cx.lineTo(x + PW, y + PH); cx.closePath(); }
 function drawPlan(f) {
   tone();
   const a = live[0], x0 = -live[4] / a - 80, x1 = (cv.width - live[4]) / a + 2, y0 = -live[5] / a - 30, y1 = (cv.height - live[5]) / a + 2;
@@ -274,14 +285,16 @@ function drawPlan(f) {
     if (b.kind === "clock") { cx.fillStyle = "#E8A45C"; cx.beginPath(); cx.arc(b.x + b.w / 2, b.y + 14, 7, 0, 7); cx.fill(); }
     // windows: dark glass, or lit with a soft glow behind; a pale sill under each
     cx.fillStyle = "rgba(225,210,185,.28)";
-    for (const s of h.wins) cx.fillRect(s.x + .1, s.y + 4.6, 2.8, .5);
-    for (const s of h.wins) if (s.i < on) cx.drawImage(glow, s.x - 3, s.y - 2, 9, 9);
+    for (const s of h.wins) cx.fillRect(s.x - .5, s.y + PH, PW + 1, .7);
+    for (const s of h.wins) if (s.i < on) cx.drawImage(glow, s.x - 6, s.y - 4.75, 16, 16);
     cx.fillStyle = "rgb(13,15,30)"; cx.beginPath();
     for (const s of h.wins) if (!(s.i < on)) pane(s.x, s.y);
     cx.fill();
-    cx.fillStyle = "#F7A957"; cx.beginPath();
-    for (const s of h.wins) if (s.i < on) pane(s.x, s.y);
-    cx.fill();
+    LAMPS.forEach((c, k) => {
+      cx.fillStyle = c; cx.beginPath();
+      for (const s of h.wins) if (s.i < on && Math.floor(s.t * 3) === k) pane(s.x, s.y);
+      cx.fill();
+    });
   }
   cx.globalAlpha = 1;
 }
@@ -308,18 +321,18 @@ function draw(t) {
   if (sharp > 0) drawPlan(sharp);
   // second time round: a brighter light in the same window. No media at all: plain lit windows, as before.
   for (let n = src ? CITY.slots.length + 1 : 1; n <= shown; n++) {
-    const s = slotOf(n); cx.fillStyle = s.round ? "rgba(255,214,150,.7)" : "#F6A04D"; cx.fillRect(s.x, s.y, 3, 5);
+    const s = slotOf(n); cx.fillStyle = s.round ? "rgba(255,214,150,.7)" : "#F6A04D"; cx.beginPath(); pane(s.x, s.y); cx.fill();
   }
   if (mine) {
     const s = slotOf(mine), p = calm ? 1 : .5 + .5 * Math.sin(t / 300);
     cx.strokeStyle = `rgba(239,74,47,${.5 + .5 * p})`; cx.lineWidth = 1.5 / Z;
-    cx.beginPath(); cx.arc(s.x + 1.5, s.y + 2.5, Math.max(4.5, (9 + 3 * p) / Z), 0, 7); cx.stroke();
+    cx.beginPath(); cx.arc(s.x + PW / 2, s.y + PH / 2, Math.max(4.5, (9 + 3 * p) / Z), 0, 7); cx.stroke();
   }
   if (picked) {   // the tapped window: a thin ring, and its number pinned above it
     const s = slotOf(picked), d = devicePixelRatio || 1, tip = document.getElementById("pick");
     cx.strokeStyle = "rgba(242,235,221,.9)"; cx.lineWidth = 1 / Z;
-    cx.beginPath(); cx.arc(s.x + 1.5, s.y + 2.5, Math.max(4, 7 / Z), 0, 7); cx.stroke();
-    tip.style.left = (live[0] * (s.x + 1.5) + live[4]) / d + "px"; tip.style.top = (live[3] * (s.y + 2.5) + live[5]) / d + "px";
+    cx.beginPath(); cx.arc(s.x + PW / 2, s.y + PH / 2, Math.max(4, 7 / Z), 0, 7); cx.stroke();
+    tip.style.left = (live[0] * (s.x + PW / 2) + live[4]) / d + "px"; tip.style.top = (live[3] * (s.y + PH / 2) + live[5]) / d + "px";
   }
   if (!calm) requestAnimationFrame(draw);
 }
@@ -334,7 +347,7 @@ function zoomAt(f, mx, my) {   // mx, my: the device pixel that stays put
 function pick(X, Y) {
   const d = devicePixelRatio || 1, a = live[0], wx = (X * d - live[4]) / a, wy = (Y * d - live[5]) / a;
   const tol = Math.max(3.5, 12 * d / a); let best = -1, bd = tol * tol;
-  if (wy < SEA) CITY.slots.forEach((s, i) => { const dx = s.x + 1.5 - wx, dy = s.y + 2.5 - wy, q = dx * dx + dy * dy; if (q < bd) { bd = q; best = i; } });
+  if (wy < SEA) CITY.slots.forEach((s, i) => { const dx = s.x + PW / 2 - wx, dy = s.y + PH / 2 - wy, q = dx * dx + dy * dy; if (q < bd) { bd = q; best = i; } });
   picked = best + 1; label(); redraw();
 }
 function label() {

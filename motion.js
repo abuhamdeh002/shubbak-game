@@ -21,16 +21,12 @@
     var c = document.createElement("div");
     c.className = "curtain";
     c.setAttribute("aria-hidden", "true");
-    var xs = "";
-    for (var i = 0; i < 9; i++) {
-      var x = 28 + i * 18;
-      xs += '<path class="x" pathLength="1" style="--d:' + (0.95 + i * 0.05).toFixed(2) + 's" d="M' + (x - 3) + " 147 l6 6 M" + (x + 3) + ' 147 l-6 6"/>';
-    }
     c.innerHTML =
       '<svg viewBox="0 0 200 160">' +
-      '<path class="arch" pathLength="1" d="M22 140 V64 Q54 30 100 10 Q146 30 178 64 V140"/>' +
-      '<path class="key" pathLength="1" d="M95 4 h10 v10 h-10 z"/>' +
-      '<path class="sill" pathLength="1" d="M14 141 H186"/>' + xs + "</svg>";
+      '<path class="arch" pathLength="1" d="M50 140 V68 Q52 36 100 16 Q148 36 150 68 V140"/>' +
+      '<path class="key" pathLength="1" d="M94 6 h12 l-1.5 11 h-9 z"/>' +
+      '<path class="sill" pathLength="1" d="M43 141 H157"/>' +
+      '<path class="x" d="M100 40 a7 7 0 1 1 -.1 0 M92 53 a7 7 0 1 0 .1 0 M108 53 a7 7 0 1 1 -.1 0 M100 60 V122 M100 106 h13 v12 h-13"/></svg>';
     document.body.prepend(c);
     var timer;
     var events = ["pointerdown", "keydown", "wheel", "touchstart"];

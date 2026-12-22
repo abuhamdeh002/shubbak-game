@@ -319,10 +319,10 @@ code, kbd, samp, .chapter-num { font-variant-numeric: slashed-zero; }
   display: grid;
   justify-items: center;
   text-align: center;
-  padding-block: clamp(40px, 8vw, 96px) clamp(48px, 8vw, 88px);
+  padding-block: clamp(24px, 4svh, 56px) clamp(48px, 8vw, 88px);
 }
 .hero h1 { margin: 0; }
-.hero h1 img { width: min(520px, 78vw); }
+.hero h1 img { width: auto; height: clamp(240px, 40svh, 440px); }
 .tagline {
   font-family: "Reem Kufi", sans-serif;
   font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem);
