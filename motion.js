@@ -985,9 +985,41 @@
   function relight() {
     var box = document.querySelector(".compare"), lamp = box && box.querySelector("input");
     if (!lamp) return;
-    function set() { box.style.setProperty("--p", lamp.value); }
+    var city = null, seen = false, loading = false, cv = document.createElement("canvas");
+    function set() {
+      box.style.setProperty("--p", lamp.value);
+      if (!city) return;
+      // each window catches as the lamp passes it, and lays its stitch on the water
+      var at = lamp.value * 16.8 - 40;
+      city.slots.forEach(function (s, i) { city.light(i + 1, clamp((at - (rtl ? 1600 - s[0] : s[0])) / 40)); });
+    }
     lamp.addEventListener("input", set);
     set();   // a reload can keep the old value
+    if (!motion || !("IntersectionObserver" in window)) return;   // the two stills stay
+    function frame(t) {
+      if (!seen) return;
+      var k = city.pace(t) * Math.min(2, window.devicePixelRatio || 1) * box.clientWidth / 1600, w = Math.round(1600 * k), h = Math.round(900 * k);
+      if (cv.width !== w) { cv.width = w; cv.height = h; }
+      city.draw({ k: k, x: 0, y: 0 }, t / 1000);
+      requestAnimationFrame(frame);
+    }
+    function load() {
+      loading = true;
+      var s = document.createElement("script"), v = (css.getAttribute("href").match(/\?.*/) || [""])[0];
+      s.src = base + "relight/jaffa.js" + v;
+      s.onload = function () {
+        window.jaffa(cv, { media: base + "relight/media/", motifs: base + "assets/tatreez.json" }).then(function (c) {
+          city = c; set(); cv.setAttribute("aria-hidden", "true"); box.insertBefore(cv, lamp); requestAnimationFrame(frame);
+        }).catch(function (e) { console.warn("Live Jaffa off, stills on:", e.message); });
+      };
+      document.head.appendChild(s);
+    }
+    new IntersectionObserver(function (es) {
+      var now = es[es.length - 1].isIntersecting;
+      if (now && !loading) load();
+      if (now && !seen && city) requestAnimationFrame(frame);
+      seen = now;
+    }, { rootMargin: "300px" }).observe(box);
   }
 
   intro();

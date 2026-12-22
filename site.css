@@ -516,7 +516,7 @@ html:has(.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; backgrou
 .compare { --p: 40; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--night); }
 .compare img { width: 100%; }
 .compare-lit { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p) * 1%) 0 0); }
-.compare-lit img { transform: translateY(-50%); }
+.compare canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [dir="rtl"] .compare-lit { clip-path: inset(0 0 0 calc(100% - var(--p) * 1%)); }
 .compare::after {
   content: "";
