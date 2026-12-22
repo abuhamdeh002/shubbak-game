@@ -80,12 +80,17 @@ a { color: var(--accent-night); }
 .zoom { position: fixed; right: 1rem; bottom: 4.25rem; z-index: 1; display: flex; gap: .35rem; }
 .zoom button { min-width: 44px; padding: .4rem .6rem; }
 .back { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; font-size: .875rem; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; border-radius: var(--r); background: oklch(var(--shade-lch) / .78); }
-/* "Through the Shubbak": once per visit, the visitor scrolls through the window, then it fades into the live city */
-#intro { position: fixed; inset: 0; z-index: 3; background: #000; transition: opacity 1.2s ease; touch-action: none; }
+/* "Through the Shubbak": once per visit, the visitor scrolls Sitti's shutters open. The room is a film with a clear
+   opening, so what stands behind the window is the live city itself. */
+#intro { position: fixed; inset: 0; z-index: 3; transition: opacity 1.2s ease; touch-action: none; }
 #intro.gone { opacity: 0; pointer-events: none; }
-#intro video { object-fit: cover; }
+#intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#intro canvas { cursor: default; }
+main, .zoom, .back, body::after { transition: opacity 1s ease; }
+body.film :is(main, .zoom, .back) { visibility: hidden; opacity: 0; }
+body.film::after { opacity: 0; }
 #skip { position: absolute; right: 1rem; bottom: 1rem; z-index: 1; }
-#go { position: absolute; left: 50%; bottom: 1.4rem; z-index: 1; margin: 0; transform: translateX(-50%); color: var(--bone);
+#go { position: absolute; left: 50%; bottom: 1.4rem; z-index: 1; margin: 0; white-space: nowrap; transform: translateX(-50%); color: var(--bone);
   text-shadow: 0 1px 6px oklch(var(--shade-lch)); transition: opacity .6s; animation: nudge 1.6s ease-in-out infinite; }
 #go.done { opacity: 0; }
 @keyframes nudge { 50% { transform: translate(-50%, 5px); } }
@@ -94,7 +99,7 @@ a { color: var(--accent-night); }
 @media (max-aspect-ratio: 4/5) {
   body::after { background: linear-gradient(180deg, oklch(var(--shade-lch) / .5) 0, oklch(var(--shade-lch) / .46) 40%, oklch(var(--shade-lch) / .3) 54%, oklch(var(--shade-lch) / .1) 64%, transparent 72%); }
 }
-@media (max-width: 520px) { .hint { display: none; } }
+@media (max-width: 520px) { .hint { display: none; } #go { bottom: 5rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -126,12 +131,13 @@ a { color: var(--accent-night); }
 </div>
 <a class="back" href="../">SHUBBAK · شبّاك</a>
 <div id="intro" hidden>
-  <video id="film" muted playsinline preload="none" poster="media/through-the-shubbak.webp?v=225fb0fa" aria-label="Through the Shubbak: from Sitti's room, through the window, to Jaffa"></video>
+  <img id="closed" src="media/room-closed.webp?v=2cf54c19" alt="Sitti's window at night: closed blue shutters, an oil lamp, basil in a tin, a tatreez cloth and the key of the house" width="1600" height="900">
+  <canvas id="room" aria-hidden="true"></canvas>
   <p id="go">Scroll to open the window ↓</p>
   <div id="trip"></div>
   <button type="button" class="quiet" id="skip">Skip</button>
 </div>
-<script src="jaffa.js?v=b916fe6f"></script>
+<script src="jaffa.js?v=4217463c"></script>
 <script>
 "use strict";
 // ---- settings ----------------------------------------------------------------------------------------
@@ -167,6 +173,7 @@ function pin(id, n) {
 }
 function draw(t) {
   if (!city) return;
+  if (!calm && !city.due(t)) return requestAnimationFrame(draw);
   const q = calm ? 1 : city.pace(t);
   if (q !== quality) { zoom.x *= q / quality; zoom.y *= q / quality; quality = q; fit(); }
   const k = view.k * zoom.z, N = city.slots.length, dt = Math.min(.1, (t - last) / 1000), goal = dream ? Math.max(lit, N) : lit; last = t;
@@ -264,7 +271,7 @@ const preview = Number(new URLSearchParams(location.search).get("preview"));
 if (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname) && Number.isInteger(preview) && preview > 0) lit = preview;
 // The film opens the first visit of a session, and the visitor's scroll drives it: forward, back, at their pace.
 // Not for reduced motion, nor for a link to one window. It is fetched whole so every frame can be seeked on any host.
-const intro = document.getElementById("intro"), film = document.getElementById("film");
+const intro = document.getElementById("intro"), room = document.getElementById("room"), film = document.createElement("video");
 document.getElementById("dream").addEventListener("click", (e) => {
   dream = !dream; e.currentTarget.setAttribute("aria-pressed", String(dream));
   e.currentTarget.textContent = dream ? "Back to tonight" : "See it with every window lit"; redraw();
@@ -273,7 +280,7 @@ let filmOn = !calm && !/w=\d/.test(location.hash) && !sessionStorage.getItem("fi
 const trip = { want: 0, at: 0, end: 0 };   // seconds: where the scroll asks to be, where the eased camera is, where the film hands over
 function endFilm() {
   if (!filmOn) return;
-  filmOn = false; sessionStorage.setItem("film", "1"); intro.classList.add("gone");
+  filmOn = false; sessionStorage.setItem("film", "1"); intro.classList.add("gone"); document.body.classList.remove("film");
   setTimeout(() => { URL.revokeObjectURL(film.src); intro.remove(); }, 1300);
 }
 function travel(dt) {
@@ -281,18 +288,48 @@ function travel(dt) {
   trip.want = Math.min(trip.end, Math.max(0, trip.want + dt));
   document.getElementById("go").classList.add("done");
 }
-let lastScrub = 0;
+// Each film frame holds the room on top and, below it, how solid it is: black where the window stands open.
+function roomPainter() {
+  const g = room.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+  if (!g) throw new Error("WebGL is not available");
+  const p = g.createProgram();
+  for (const [kind, src] of [[g.VERTEX_SHADER, "attribute vec2 a; uniform vec2 s; varying vec2 v; void main() { v = a * s * .5 + .5; gl_Position = vec4(a, 0., 1.); }"],
+    [g.FRAGMENT_SHADER, "precision highp float; varying vec2 v; uniform sampler2D t; void main() { vec2 u = vec2(v.x, clamp(v.y, .002, .998) * .5); float o = smoothstep(.03, .97, texture2D(t, u).g); gl_FragColor = vec4(min(texture2D(t, u + vec2(0., .5)).rgb, o), o); }"]]) {
+    const sh = g.createShader(kind); g.shaderSource(sh, src); g.compileShader(sh); g.attachShader(p, sh);
+  }
+  g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+  g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  const a = g.getAttribLocation(p, "a"); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
+  g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+  for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v);
+  const size = g.getUniformLocation(p, "s");
+  return () => {
+    const w = Math.round(innerWidth * dpr()), h = Math.round(innerHeight * dpr()), wide = w / h / (16 / 9);
+    if (room.width !== w || room.height !== h) { room.width = w; room.height = h; g.viewport(0, 0, w, h); }
+    g.uniform2f(size, Math.min(1, wide), Math.min(1, 1 / wide));   // cover the screen, as the city does
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, film); g.drawArrays(g.TRIANGLES, 0, 3);
+  };
+}
+let lastScrub = 0, paintRoom = null;
 function scrub(now) {
   if (!filmOn) return;
   trip.at += (trip.want - trip.at) * (1 - Math.exp(-Math.min(.1, (now - (lastScrub || now)) / 1000) * 8)); lastScrub = now;   // same feel at any frame rate
-  if (!film.seeking && Math.abs(film.currentTime - trip.at) > 1 / 48) film.currentTime = trip.at;
+  if (!film.seeking && film.readyState > 1) {
+    paintRoom(); document.getElementById("closed").hidden = true;
+    if (Math.abs(film.currentTime - trip.at) > 1 / 48) film.currentTime = trip.at;
+  }
   document.getElementById("trip").style.width = (trip.end ? trip.at / trip.end * 100 : 0) + "%";
   if (trip.end && trip.at > trip.end - .05) endFilm(); else requestAnimationFrame(scrub);
 }
 if (filmOn) {
-  intro.hidden = false;
-  fetch("media/through-the-shubbak.mp4?v=646bdbf5").then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-    .then((b) => { film.src = URL.createObjectURL(b); film.addEventListener("loadedmetadata", () => { trip.end = film.duration - 1.5; requestAnimationFrame(scrub); }); })
+  intro.hidden = false; document.body.classList.add("film");
+  film.muted = film.playsInline = true; film.preload = "auto";
+  fetch("media/room.mp4?v=41f143bc" + JAFFA.V).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then((b) => { film.src = URL.createObjectURL(b); film.addEventListener("loadeddata", async () => {
+      try { paintRoom = roomPainter(); } catch (e) { console.warn("No opening film:", e.message); return endFilm(); }
+      await film.play().then(() => film.pause(), () => {});   // iPhones show no frame of a film that never played
+      trip.end = film.duration - 1 / 24; requestAnimationFrame(scrub);
+    }, { once: true }); film.load(); })
     .catch(endFilm);   // no film: straight to the city
   film.addEventListener("error", endFilm);
   intro.addEventListener("wheel", (e) => { e.preventDefault(); travel(e.deltaY * (e.deltaMode ? 40 : 1) * .008); }, { passive: false });

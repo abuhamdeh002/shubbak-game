@@ -233,6 +233,7 @@ void main() {
 
   return {
     slots, light, pace,
+    due: (ms) => ms - before > 12,   // fast screens ask 120 to 240 times a second; about 60 to 80 is plenty
     stitch: (n) => stitches[n - 1],
     // view: { k, x, y } = device pixels per page unit, and where the page's corner lands
     draw(view, seconds) {

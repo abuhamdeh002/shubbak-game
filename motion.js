@@ -998,6 +998,7 @@
     if (!motion || !("IntersectionObserver" in window)) return;   // the two stills stay
     function frame(t) {
       if (!seen) return;
+      if (!city.due(t)) return requestAnimationFrame(frame);
       var k = city.pace(t) * Math.min(2, window.devicePixelRatio || 1) * box.clientWidth / 1600, w = Math.round(1600 * k), h = Math.round(900 * k);
       if (cv.width !== w) { cv.width = w; cv.height = h; }
       city.draw({ k: k, x: 0, y: 0 }, t / 1000);
