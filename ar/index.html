@@ -21,6 +21,12 @@
 <meta property="og:url" content="https://abuhamdeh002.github.io/shubbak-game/ar/">
 <meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="SHUBBAK · شبّاك">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="688">
+<meta property="og:image:alt" content="SHUBBAK · شبّاك key art">
+<meta name="twitter:title" content="شبّاك · SHUBBAK">
+<meta name="twitter:description" content="نوافذ سطح مكتبك هي المرحلة. احمل مفتاح ستّي إلى الدار.">
 <script>if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window)document.documentElement.classList.add("js"),setTimeout(function(){window.__settle||document.documentElement.classList.remove("js")},2500)</script>
 <script src="../motion.js" defer></script>
 </head>
@@ -29,18 +35,21 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" translate="no">شبّاك · <span lang="en" dir="ltr">SHUBBAK</span></a>
+    <a class="brand" href="#top" translate="no">شبّاك<span class="brand-more">&nbsp;· <span lang="en" dir="ltr">SHUBBAK</span></span></a>
     <nav aria-label="القائمة الرئيسية">
-      <ul>
+      <button type="button" class="menu-btn" popovertarget="site-menu" aria-label="القائمة"><span aria-hidden="true"></span></button>
+      <ul id="site-menu" class="site-menu" popover>
         <li><a href="#play">طريقة اللعب</a></li>
         <li><a href="#try">جرّبها</a></li>
         <li><a href="#story">الحكاية</a></li>
         <li><a href="#voice">الصوت</a></li>
         <li><a href="#shots">صور من اللعبة</a></li>
-        <li class="keep"><a href="../presskit/index.html">الملفّ الصحفي</a></li>
-        <li class="keep"><a class="lang" href="../" hreflang="en" lang="en">English</a></li>
+        <li><a href="#relight">نُضيء يافا</a></li>
+        <li><a href="../presskit/index.html">الملفّ الصحفي</a></li>
       </ul>
     </nav>
+    <a class="lang" href="../" hreflang="en" lang="en">English</a>
+    <a class="btn btn-primary top-wish" href="https://store.steampowered.com/search/?term=shubbak">قائمة الرغبات</a>
   </div>
 </header>
 
@@ -234,7 +243,7 @@
       </div>
       <figure class="settle">
         <div class="shot"><img src="../assets/03_key.jpg" alt="المرحلة ٣٠، المفتاح: نافذة من اليوم لم يعد فيها البيت، وبجانبها نافذة الماضي يظهر فيها البيت القديم وقبّة الصخرة." width="1600" height="900" loading="lazy"></div>
-        <figcaption>«البيت راح. الباب لا.»</figcaption>
+        <figcaption class="hang">«البيت راح. الباب لا.»</figcaption>
       </figure>
     </div>
 
@@ -244,7 +253,7 @@
         <h3>١٤ رسالة من جدّته</h3>
         <p>أنهِ فصلًا فتنفتح رسالة من ستّي، بلهجتها الفلسطينية وبالإنجليزية.</p>
         <blockquote class="letter">
-          <p class="ink">«خلّيت المفتاح بخيط أحمر حوالين رقبتي ستّين سنة. الناس قالوا ما بيفتح إشي هلّق. يا حبيبي، المفتاح مش للقفل. المفتاح عشان تتذكّر أيّ باب إلك.»</p>
+          <p class="ink hang">«خلّيت المفتاح بخيط أحمر حوالين رقبتي ستّين سنة. الناس قالوا ما بيفتح إشي هلّق. يا حبيبي، المفتاح مش للقفل. المفتاح عشان تتذكّر أيّ باب إلك.»</p>
           <p class="sig">من رسالة ستّي السادسة</p>
         </blockquote>
       </div>
@@ -306,6 +315,28 @@
       <a class="settle" href="../assets/07_bethlehem.jpg"><img src="../assets/07_bethlehem.jpg" alt="المرحلة ١٧، بيت لحم: البلدة القديمة تصعد درجات، ونافذة سلّم صغيرة، ونافذة البلدة القديمة بلون الماضي." width="1600" height="900" loading="lazy"></a>
       <a class="settle" href="../assets/08_lydd.jpg"><img src="../assets/08_lydd.jpg" alt="المرحلة ٣٨، اللد: نافذة سلّم، ونافذة البلدة القديمة بلون الماضي، ونافذة ليلية فيها درج مضيء، بالترتيب الصحيح." width="1600" height="900" loading="lazy"></a>
     </div>
+  </div>
+</section>
+
+<section id="relight" class="on-ink relight" aria-labelledby="relight-title">
+  <div class="wrap">
+    <div class="section-head settle">
+      <p class="caption">بعد المرحلة الأخيرة</p>
+      <h2 id="relight-title">نُضيء يافا من جديد.</h2>
+      <p>المدينة معتمة. كلّ من يُنهي «شبّاك» يُضيء نافذة واحدة، وتبقى مضاءة. رقمك عند النهاية هو نافذتك. تُضاء أولى النوافذ عند صدور اللعبة.</p>
+      <p class="compare-how">اسحب المصباح لترى يافا وكلّ نوافذها مضاءة.</p>
+    </div>
+    <div class="window settle">
+      <div class="window-bar"><span>يافا · الليل</span></div>
+      <div class="stitches" aria-hidden="true"></div>
+      <!-- one picture holds both cities: dark on top, every window lit below it -->
+      <div class="compare">
+        <img src="../relight/media/jaffa-night.webp" alt="يافا القديمة على تلّتها فوق البحر ليلًا، وكلّ نوافذها معتمة." width="1920" height="2160" loading="lazy">
+        <div class="compare-lit" aria-hidden="true"><img src="../relight/media/jaffa-night.webp" alt="" width="1920" height="2160" loading="lazy"></div>
+        <input type="range" min="0" max="100" value="40" aria-label="مقدار ما أُضيء من يافا">
+      </div>
+    </div>
+    <p class="relight-go settle"><a class="btn" href="../relight/">إلى المدينة</a></p>
   </div>
 </section>
 

@@ -675,12 +675,13 @@
       if (target !== null || v) raf = requestAnimationFrame(tick);
     }
     function turnTo(a) { v = 0; target = a; if (!raf) raf = requestAnimationFrame(tick); }
-    ring.addEventListener("pointerdown", function (e) {
+    // on the gallery, not the ring: near 90 and 270 degrees the ring is edge-on and Chrome stops hit testing it
+    g.addEventListener("pointerdown", function (e) {
       if (e.button !== 0) return;
       dragging = true; movedPx = 0; sx = lx = e.clientX; sa = angle; lt = e.timeStamp; v = 0; target = null;
-      ring.setPointerCapture(e.pointerId);
+      g.setPointerCapture(e.pointerId);
     });
-    ring.addEventListener("pointermove", function (e) {
+    g.addEventListener("pointermove", function (e) {
       if (!dragging) return;
       var dt = e.timeStamp - lt;
       if (dt > 0) v = v * 0.5 + (-(e.clientX - lx) * 0.22 / dt * 16) * 0.5;
@@ -694,11 +695,18 @@
       dragging = false;
       if (!raf) raf = requestAnimationFrame(tick);
     }
-    ring.addEventListener("pointerup", release);
-    ring.addEventListener("pointercancel", release);
-    // a drag is not a click: don't open the screenshot at the end of one
-    ring.addEventListener("click", function (e) { if (movedPx > 6) { e.preventDefault(); movedPx = 0; } }, true);
-    ring.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    g.addEventListener("pointerup", release);
+    g.addEventListener("pointercancel", release);
+    // The gallery holds the pointer, so a click lands on it: open the front window, or turn towards the side clicked.
+    // By angle, not by position: with the ring edge-on, Chrome's own hit tests and boxes are wrong.
+    g.addEventListener("click", function (e) {
+      if (e.target.closest("a")) return;   // Enter on a link, or our own click below
+      if (movedPx > 6) { movedPx = 0; return; }   // the end of a drag
+      var b = g.getBoundingClientRect(), side = e.clientX - (b.left + b.width / 2), front = Math.round(angle / step);
+      if (Math.abs(side) > items[0].offsetWidth / 2) turnTo((front + (side > 0 ? 1 : -1)) * step);
+      else items[((front % n) + n) % n].click();
+    });
+    g.addEventListener("dragstart", function (e) { e.preventDefault(); });
     items.forEach(function (a, k) {   // Tab brings each window to the front
       a.addEventListener("focus", function () { turnTo(k * step + Math.round((angle - k * step) / 360) * 360); });
     });
@@ -880,6 +888,72 @@
     }
   }
 
+  /* ---------- 13. The menu: marks the section on screen, and closes once a link is picked ---------- */
+  function menu() {
+    var list = document.getElementById("site-menu");
+    if (!list) return;
+    list.addEventListener("click", function (e) {
+      if (e.target.closest("a") && list.hidePopover && list.matches(":popover-open")) list.hidePopover();
+    });
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {   // one line across the screen, 40% down
+      entries.forEach(function (e) {
+        var a = list.querySelector('a[href="#' + e.target.id + '"]');
+        if (e.isIntersecting) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-40% 0px -60% 0px" });
+    list.querySelectorAll('a[href^="#"]').forEach(function (a) { io.observe(document.querySelector(a.getAttribute("href"))); });
+  }
+
+  /* ---------- 14. Lightbox: a screenshot opens large over the page; without it the link opens the file ---------- */
+  function lightbox() {
+    var g = document.querySelector(".gallery");
+    if (!g || !window.HTMLDialogElement) return;
+    var links = [].slice.call(g.querySelectorAll("a")), at = 0;
+    var say = rtl ? ["الصورة السابقة", "الصورة التالية", "إغلاق"] : ["Previous screenshot", "Next screenshot", "Close"];
+    var box = document.createElement("dialog");
+    box.className = "lightbox";
+    box.setAttribute("aria-labelledby", "lightbox-cap");
+    box.innerHTML = '<img alt=""><p id="lightbox-cap" aria-live="polite"></p><div class="lightbox-row">' +
+      '<button type="button" class="btn" aria-label="' + say[0] + '">' + (rtl ? "→" : "←") + '</button><span></span>' +
+      '<button type="button" class="btn" aria-label="' + say[1] + '">' + (rtl ? "←" : "→") + '</button>' +
+      '<button type="button" class="btn">' + say[2] + "</button></div>";
+    document.body.appendChild(box);
+    var b = box.querySelectorAll("button"), num = function (n) { return n.toLocaleString(rtl ? "ar-EG" : "en"); };
+    function show(k) {
+      at = (k + links.length) % links.length;
+      box.querySelector("img").src = links[at].href;
+      box.querySelector("p").textContent = links[at].querySelector("img").alt;
+      box.querySelector("span").textContent = num(at + 1) + " / " + num(links.length);
+    }
+    g.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;   // "open in a new tab"
+      var a = e.target.closest("a");
+      if (!a) return;
+      e.preventDefault();
+      show(links.indexOf(a));
+      box.showModal();
+    });
+    b[0].addEventListener("click", function () { show(at - 1); });
+    b[1].addEventListener("click", function () { show(at + 1); });
+    b[2].addEventListener("click", function () { box.close(); });
+    box.addEventListener("click", function (e) { if (e.target === box) box.close(); });   // the dark around it
+    box.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); show(at + (rtl ? -d : d)); }
+    });
+    box.addEventListener("close", function () { links[at].focus({ preventScroll: true }); });   // the ring turns to the last one seen
+  }
+
+  /* ---------- 15. Relight Jaffa: the lamp uncovers the lit city ---------- */
+  function relight() {
+    var box = document.querySelector(".compare"), lamp = box && box.querySelector("input");
+    if (!lamp) return;
+    function set() { box.style.setProperty("--p", lamp.value); }
+    lamp.addEventListener("input", set);
+    set();   // a reload can keep the old value
+  }
+
   intro();
   settle();
   desk();
@@ -889,5 +963,8 @@
   tatreez();
   road();
   cylinder();
+  lightbox();
+  relight();
+  menu();
   run();
 })();

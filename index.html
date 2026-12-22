@@ -21,6 +21,12 @@
 <meta property="og:locale" content="en">
 <meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="SHUBBAK · شبّاك">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="688">
+<meta property="og:image:alt" content="SHUBBAK · شبّاك key art">
+<meta name="twitter:title" content="SHUBBAK · شبّاك">
+<meta name="twitter:description" content="Your desktop windows are the level. Carry Sitti’s key home.">
 <script>if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window)document.documentElement.classList.add("js"),setTimeout(function(){window.__settle||document.documentElement.classList.remove("js")},2500)</script>
 <script src="motion.js" defer></script>
 </head>
@@ -31,16 +37,19 @@
   <div class="wrap">
     <a class="brand" href="#top" translate="no">SHUBBAK · <span lang="ar">شبّاك</span></a>
     <nav aria-label="Main">
-      <ul>
+      <button type="button" class="menu-btn" popovertarget="site-menu" aria-label="Menu"><span aria-hidden="true"></span></button>
+      <ul id="site-menu" class="site-menu" popover>
         <li><a href="#play">How It Plays</a></li>
         <li><a href="#try">Try It</a></li>
         <li><a href="#story">Story</a></li>
         <li><a href="#voice">The Voice</a></li>
         <li><a href="#shots">Screenshots</a></li>
-        <li class="keep"><a href="presskit/index.html">Press Kit</a></li>
-        <li class="keep"><a class="lang" href="ar/" hreflang="ar" lang="ar">العربية</a></li>
+        <li><a href="#relight">Relight Jaffa</a></li>
+        <li><a href="presskit/index.html">Press Kit</a></li>
       </ul>
     </nav>
+    <a class="lang" href="ar/" hreflang="ar" lang="ar">العربية</a>
+    <a class="btn btn-primary top-wish" href="https://store.steampowered.com/search/?term=shubbak">Wishlist</a>
   </div>
 </header>
 
@@ -234,7 +243,7 @@
       </div>
       <figure class="settle">
         <div class="shot"><img src="assets/03_key.jpg" alt="Level 30, The Key: a present-day window where the house is gone sits beside a sepia window of the past showing the old house and the Dome of the Rock." width="1600" height="900" loading="lazy"></div>
-        <figcaption>“the house is gone. the door is not.”</figcaption>
+        <figcaption class="hang">“the house is gone. the door is not.”</figcaption>
       </figure>
     </div>
 
@@ -244,7 +253,7 @@
         <h3>14 letters from his grandmother</h3>
         <p>Finish an act and a letter from Sitti opens, in English and in her own Palestinian Arabic.</p>
         <blockquote class="letter">
-          <p class="ink">“I kept the key on a red thread around my neck for sixty years. People said it opens nothing now. Habibi, a key is not for a lock. A key is for remembering which door is yours.”</p>
+          <p class="ink hang">“I kept the key on a red thread around my neck for sixty years. People said it opens nothing now. Habibi, a key is not for a lock. A key is for remembering which door is yours.”</p>
           <p lang="ar" dir="rtl">«يا حبيبي، المفتاح مش للقفل. المفتاح عشان تتذكّر أيّ باب إلك.»</p>
           <p class="sig">From Sitti’s sixth letter</p>
         </blockquote>
@@ -307,6 +316,28 @@
       <a class="settle" href="assets/07_bethlehem.jpg"><img src="assets/07_bethlehem.jpg" alt="Level 17, Bethlehem: the old town climbs in steps, with a small ladder window and a sepia window of the old town." width="1600" height="900" loading="lazy"></a>
       <a class="settle" href="assets/08_lydd.jpg"><img src="assets/08_lydd.jpg" alt="Level 38, Lydd: a ladder window, a sepia window of the old town and a night window with glowing stairs, used in order." width="1600" height="900" loading="lazy"></a>
     </div>
+  </div>
+</section>
+
+<section id="relight" class="on-ink relight" aria-labelledby="relight-title">
+  <div class="wrap">
+    <div class="section-head settle">
+      <p class="caption">After the last level</p>
+      <h2 id="relight-title">Relight Jaffa.</h2>
+      <p>The city is dark. Every player who finishes SHUBBAK lights one window, and it stays lit. Your finish number is your window. The first lights come on when the game is out.</p>
+      <p class="compare-how">Drag the lamp across to see Jaffa with every window lit.</p>
+    </div>
+    <div class="window settle">
+      <div class="window-bar"><span>Jaffa · the night</span></div>
+      <div class="stitches" aria-hidden="true"></div>
+      <!-- one picture holds both cities: dark on top, every window lit below it -->
+      <div class="compare">
+        <img src="relight/media/jaffa-night.webp" alt="Old Jaffa on its hill over the sea, at night, every window dark." width="1920" height="2160" loading="lazy">
+        <div class="compare-lit" aria-hidden="true"><img src="relight/media/jaffa-night.webp" alt="" width="1920" height="2160" loading="lazy"></div>
+        <input type="range" min="0" max="100" value="40" aria-label="How much of Jaffa is lit">
+      </div>
+    </div>
+    <p class="relight-go settle"><a class="btn" href="relight/">Go to the City</a></p>
   </div>
 </section>
 

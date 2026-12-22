@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relight Jaffa · SHUBBAK · شبّاك</title>
 <meta name="description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
+<meta property="og:site_name" content="SHUBBAK · شبّاك">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="688">
+<meta property="og:image:alt" content="SHUBBAK · شبّاك key art">
+<meta name="twitter:title" content="Relight Jaffa · SHUBBAK · شبّاك">
+<meta name="twitter:description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
 <link rel="icon" href="../assets/icon.png" type="image/png">
 <link rel="canonical" href="https://abuhamdeh002.github.io/shubbak-game/relight/">
 <meta property="og:type" content="website">
@@ -25,7 +31,7 @@
 /* finish numbers are IDs: a slashed zero never reads as O */
 .count b, .tip b, input, #found { font-variant-numeric: slashed-zero; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--night); color: var(--bone); font-family: "Readex Pro", system-ui, sans-serif; }
+html, body { margin: 0; height: 100%; background: var(--night); color: var(--bone); font-family: "Readex Pro", system-ui, sans-serif; font-variant-numeric: slashed-zero; }
 /* The canvas paints the 3D city from the video (media/, rendered in Blender from blender/jaffa_night.py).
    The video sits under it only so phones keep playing it. */
 canvas, video { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -44,10 +50,19 @@ p { margin: .35rem 0; line-height: 1.5; color: var(--bone-soft); }
 .count b { color: var(--lamp); font-weight: 600; }
 form { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
 label { width: 100%; font-size: .9rem; color: var(--bone-soft); }
-input { width: 9rem; padding: .55rem .7rem; border-radius: var(--r); border: 1px solid var(--line);
+input { width: 9rem; min-height: 44px; padding: .55rem .7rem; border-radius: var(--r); border: 1px solid oklch(var(--bone-lch) / .35);
   background: oklch(var(--ink-lch) / .85); color: var(--bone); font: inherit; }
-button { white-space: nowrap; padding: .55rem .9rem; border-radius: var(--r); border: 0; background: var(--red); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-button.quiet { background: transparent; color: var(--bone); border: 1px solid var(--line); }
+button { min-height: 44px; padding: .55rem .9rem; border-radius: var(--r); border: 0; background: var(--red); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: transform .22s cubic-bezier(.34,1.56,.64,1), background-color .16s cubic-bezier(.33,1,.68,1); }
+/* press: squash at once, spring back on release */
+button:active { transform: scale(.96, .92); transition-duration: .06s; }
+/* a wrong number shakes once and turns red; a found window pops */
+input.bad { border-color: var(--red); animation: shake .3s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#found.ok { animation: pop .26s cubic-bezier(.34,1.56,.64,1); }
+#found.ok::before { content: "\2726  "; color: var(--lamp); }
+@keyframes pop { from { transform: scale(.96); opacity: .4; } }
+button.quiet { background: transparent; color: var(--bone); border: 1px solid oklch(var(--bone-lch) / .35); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-night); outline-offset: 2px; }
 #found { min-height: 1.5em; color: var(--bone); }
 a { color: var(--accent-night); }
@@ -56,9 +71,9 @@ a { color: var(--accent-night); }
 .tip { position: fixed; z-index: 1; margin: 0; padding: .3rem .55rem; border-radius: var(--r); pointer-events: none; white-space: nowrap;
   background: oklch(var(--shade-lch) / .88); border: 1px solid var(--line); color: var(--bone); font-size: .9rem; transform: translate(-50%, calc(-100% - 14px)); }
 .tip b { color: var(--lamp); font-weight: 600; }
-.zoom { position: fixed; right: 1rem; bottom: 3rem; z-index: 1; display: flex; gap: .35rem; }
-.zoom button { min-width: 2.4rem; padding: .4rem .6rem; }
-.back { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; font-size: .85rem; }
+.zoom { position: fixed; right: 1rem; bottom: 4.25rem; z-index: 1; display: flex; gap: .35rem; }
+.zoom button { min-width: 44px; padding: .4rem .6rem; }
+.back { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; font-size: .875rem; display: inline-flex; align-items: center; min-height: 44px; }
 /* "Through the Shubbak": once per visit, the visitor scrolls through the window, then it fades into the live city */
 #intro { position: fixed; inset: 0; z-index: 3; background: #000; transition: opacity 1.2s ease; touch-action: none; }
 #intro.gone { opacity: 0; pointer-events: none; }
@@ -85,7 +100,7 @@ a { color: var(--accent-night); }
   <p class="count" id="count" aria-live="polite">No windows lit yet.</p>
   <form id="find">
     <label for="n">Your finish number is your window. The game tells you it in the credits.</label>
-    <input id="n" name="n" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 4504">
+    <input id="n" name="n" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 4504">
     <button type="submit">Find my window</button>
     <button type="button" class="quiet" id="share" hidden>Copy link</button>
   </form>
@@ -361,7 +376,19 @@ function find(n) {
   else { mine = n; history.replaceState(null, "", "#w=" + n); share.hidden = false; out.textContent = `Window ${fmt(n)} is lit, circled in red.`; }
   if (calm) draw(0);
 }
-document.getElementById("find").addEventListener("submit", (e) => { e.preventDefault(); find(Number(document.getElementById("n").value)); });
+// Forgiving input: "4,504", "4 504", "#4504" and Arabic-Indic digits all mean 4504.
+const toN = (v) => {
+  const d = String(v).replace(/[\u0660-\u0669]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, (c) => c.charCodeAt(0) - 0x6F0)
+    .replace(/[\s,.'’#\u066C]/g, "");
+  return /^\d{1,12}$/.test(d) ? Number(d) : NaN;
+};
+document.getElementById("find").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const box = document.getElementById("n"), out = document.getElementById("found");
+  out.classList.remove("ok"); box.classList.remove("bad"); void out.offsetWidth; // restart the animation
+  find(toN(box.value));
+  (mine ? out : box).classList.add(mine ? "ok" : "bad");
+});
 document.getElementById("share").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(location.href); document.getElementById("found").textContent += " Link copied."; } catch (_) {}
 });
