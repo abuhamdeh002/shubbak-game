@@ -5,8 +5,8 @@
   var doc = document.documentElement;
   var motion = doc.classList.contains("js"); // set in <head> only when motion is fine
   var rtl = doc.dir === "rtl";
-  var css = document.querySelector('link[rel="stylesheet"][href$="site.css"]');
-  var base = css ? css.getAttribute("href").replace("site.css", "") : "";
+  var css = document.querySelector('link[rel="stylesheet"][href*="site.css"]');
+  var base = css ? css.getAttribute("href").split("site.css")[0] : "";
   var clamp = function (v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a || 0, v)); };
   window.__settle = true; // tells the head fallback this file loaded
 

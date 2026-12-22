@@ -18,7 +18,7 @@
 <meta property="og:url" content="https://abuhamdeh002.github.io/shubbak-game/relight/">
 <meta property="og:title" content="Relight Jaffa · SHUBBAK · شبّاك">
 <meta property="og:description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
-<meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg">
+<meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg?v=040fe443">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 /* Fits the SHUBBAK site: same tokens as site/site.css. Upload this folder as site/relight/. */
@@ -89,8 +89,8 @@ a { color: var(--accent-night); }
 </head>
 <body>
 <video id="bg" muted loop playsinline preload="none" aria-hidden="true">
-  <source src="media/jaffa-night.webm" type="video/webm">
-  <source src="media/jaffa-night.mp4" type="video/mp4">
+  <source src="media/jaffa-night.webm?v=0294c88e" type="video/webm">
+  <source src="media/jaffa-night.mp4?v=5cde21c7" type="video/mp4">
 </video>
 <canvas id="city" aria-hidden="true"></canvas>
 <main>
@@ -115,7 +115,7 @@ a { color: var(--accent-night); }
 </div>
 <a class="back" href="../">SHUBBAK · شبّاك</a>
 <div id="intro" hidden>
-  <video id="film" muted playsinline preload="none" poster="media/through-the-shubbak.webp" aria-label="Through the Shubbak: from Sitti's room, through the window, to Jaffa"></video>
+  <video id="film" muted playsinline preload="none" poster="media/through-the-shubbak.webp?v=225fb0fa" aria-label="Through the Shubbak: from Sitti's room, through the window, to Jaffa"></video>
   <p id="go">Scroll to open the window ↓</p>
   <div id="trip"></div>
   <button type="button" class="quiet" id="skip">Skip</button>
@@ -219,7 +219,7 @@ function cam() {
 }
 // The video is two 1920x1080 loops stacked: the dark city on top, below it the same city with every window lit.
 // The poster is its first frame, for reduced motion and until the video plays.
-const poster = new Image(); poster.src = "media/jaffa-night.webp";
+const poster = new Image(); poster.src = "media/jaffa-night.webp?v=339e8c79";
 const ready = () => haveStill ? still : vid.readyState >= 2 ? vid : poster.complete && poster.naturalWidth ? poster : null;
 // a soft lamp glow, drawn once
 const glow = document.createElement("canvas"); glow.width = glow.height = 32;
@@ -441,7 +441,7 @@ function scrub(now) {
 }
 if (filmOn) {
   intro.hidden = false;
-  fetch("media/through-the-shubbak.mp4").then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+  fetch("media/through-the-shubbak.mp4?v=646bdbf5").then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
     .then((b) => { film.src = URL.createObjectURL(b); film.addEventListener("loadedmetadata", () => { trip.end = film.duration - 1.5; requestAnimationFrame(scrub); }); })
     .catch(endFilm);   // no film: straight to the city
   film.addEventListener("error", endFilm);

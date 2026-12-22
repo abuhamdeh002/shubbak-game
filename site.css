@@ -609,7 +609,7 @@ h1, h2, h3, .tagline, .brand, .maker .name, .foot .tag-line { word-spacing: .12e
   width: var(--w);
   height: calc(var(--w) * .75);
   border-radius: 3px;
-  background: url("assets/flags.webp") calc(var(--x) * var(--w) * -1) calc(var(--y) * var(--w) * -.75) / calc(16 * var(--w)) auto no-repeat;
+  background: url("assets/flags.webp?v=9792c3bf") calc(var(--x) * var(--w) * -1) calc(var(--y) * var(--w) * -.75) / calc(16 * var(--w)) auto no-repeat;
   box-shadow: 0 0 0 1px oklch(var(--ink-lch) / .16), 0 2px 6px oklch(var(--shade-lch) / .12);
   cursor: pointer;
   transition: opacity .2s ease-out, transform .15s ease-out;
