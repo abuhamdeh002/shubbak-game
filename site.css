@@ -593,3 +593,46 @@ h1, h2, h3, .tagline, .brand, .maker .name, .foot .tag-line { word-spacing: .12e
 /* Small Arabic headings read better in Readex Pro bold (same fix as the game's settings). */
 [dir="rtl"] h3 { font-family: "Readex Pro", sans-serif; font-weight: 600; font-size: 1.2rem; }
 [dir="rtl"] [lang="en"] { word-spacing: normal; }
+
+/* ---------- Languages and countries: every flag from one sheet, 16 across (tools/make_countries.mjs) ---------- */
+.flags {
+  --w: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--w));
+  justify-content: space-between;
+  gap: 10px 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.flags li {
+  width: var(--w);
+  height: calc(var(--w) * .75);
+  border-radius: 3px;
+  background: url("assets/flags.webp") calc(var(--x) * var(--w) * -1) calc(var(--y) * var(--w) * -.75) / calc(16 * var(--w)) auto no-repeat;
+  box-shadow: 0 0 0 1px oklch(var(--ink-lch) / .16), 0 2px 6px oklch(var(--shade-lch) / .12);
+  cursor: pointer;
+  transition: opacity .2s ease-out, transform .15s ease-out;
+}
+.flags li:hover, .flags li.on { transform: translateY(-2px); }
+.flags.picked li:not(.on) { opacity: .14; }
+.flags-say { min-height: 3.2em; margin: 18px 0 8px; font-weight: 600; }
+.flags-say span { font-weight: 400; color: var(--ink-soft); }
+.langs summary { width: fit-content; padding: 11px 0; font-weight: 600; cursor: pointer; }
+/* its own scroll, so the flags it lights stay in view */
+.langs ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0 0 24px; padding: 4px; max-height: 46svh; overflow-y: auto; overscroll-behavior: contain; }
+.langs button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 1px solid oklch(var(--ink-lch) / .26);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color .15s ease-out, color .15s ease-out;
+}
+.langs button:hover { background: oklch(var(--ink-lch) / .07); }
+.langs button[aria-pressed="true"] { color: var(--bone); background: var(--ink); }
+@media (max-width: 520px) { .flags { --w: 32px; gap: 7px 6px; } }
+@media (prefers-reduced-motion: reduce) { .flags li { transition: none; } .flags li:hover, .flags li.on { transform: none; } }

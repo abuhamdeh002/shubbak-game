@@ -941,6 +941,46 @@
     box.addEventListener("close", function () { links[at].focus({ preventScroll: true }); });   // the ring turns to the last one seen
   }
 
+  /* ---------- 16. Languages and countries: a flag names its languages, a language lights its flags ---------- */
+  function countries() {
+    var box = document.querySelector(".flags"), say = document.querySelector(".flags-say");
+    if (!box || !say) return;
+    var flags = [].slice.call(box.children), langs = [].slice.call(document.querySelectorAll(".langs button")), picked = -1;
+    var ar = document.documentElement.lang === "ar";
+    var num = function (n) { return ar ? n.toLocaleString("ar-EG") : String(n); };
+    function bdi(text) { var b = document.createElement("bdi"); b.textContent = text; return b; }   // Arabic and Latin names share the line
+    function line(head, parts) {
+      say.replaceChildren(bdi(head));
+      if (!parts) return;
+      var s = document.createElement("span");
+      parts.forEach(function (p, i) { s.append(i ? (ar ? "، " : ", ") : " · ", bdi(p)); });
+      say.append(s);
+    }
+    function rest() {   // nothing under the pointer: the picked language, or the hint
+      if (picked < 0) return line(say.dataset.tip);
+      var n = box.querySelectorAll(".on").length;
+      line(langs[picked].textContent, [n ? (ar ? "عدد الأعلام: " + num(n) : n + (n === 1 ? " flag" : " flags")) : (ar ? "لا علم متّفق عليه" : "no agreed flag")]);
+    }
+    function show(li) {
+      var names = li.dataset.l.split(" ").map(function (i) { return langs[i].textContent; });
+      var more = names.length - 8;
+      line(li.title, names.slice(0, 8).concat(more > 0 ? ["+" + num(more)] : []));
+    }
+    box.addEventListener("pointerover", function (e) { if (e.target.dataset.l) show(e.target); });
+    box.addEventListener("click", function (e) { if (e.target.dataset.l) show(e.target); });
+    box.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") rest(); });
+    langs.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        picked = picked === i ? -1 : i;
+        langs.forEach(function (o, j) { o.setAttribute("aria-pressed", String(j === picked)); });
+        box.classList.toggle("picked", picked >= 0);
+        flags.forEach(function (f) { f.classList.toggle("on", picked >= 0 && f.dataset.l.split(" ").indexOf(String(picked)) >= 0); });
+        rest();
+      });
+    });
+    rest();
+  }
+
   /* ---------- 15. Relight Jaffa: the lamp uncovers the lit city ---------- */
   function relight() {
     var box = document.querySelector(".compare"), lamp = box && box.querySelector("input");
@@ -961,6 +1001,7 @@
   cylinder();
   lightbox();
   relight();
+  countries();
   menu();
   run();
 })();
