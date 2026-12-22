@@ -131,7 +131,7 @@ a { color: var(--accent-night); }
   <div id="trip"></div>
   <button type="button" class="quiet" id="skip">Skip</button>
 </div>
-<script src="jaffa.js?v=87e4dab2"></script>
+<script src="jaffa.js?v=b916fe6f"></script>
 <script>
 "use strict";
 // ---- settings ----------------------------------------------------------------------------------------
@@ -172,7 +172,7 @@ function draw(t) {
   const k = view.k * zoom.z, N = city.slots.length, dt = Math.min(.1, (t - last) / 1000), goal = dream ? Math.max(lit, N) : lit; last = t;
   live = [k, 0, 0, k, view.ox * zoom.z + zoom.x, view.oy * zoom.z + zoom.y];
   if (calm) shown = goal;
-  else if (!filmOn) shown += Math.max(-9, Math.min(goal - shown, Math.max(.12, goal / 420)));   // windows wait for the film to end
+  else if (!filmOn) shown += Math.max(-540 * dt, Math.min(goal - shown, Math.max(7, goal / 4) * dt));   // windows wait for the film to end
   for (let i = 0; i < N; i++) {   // once every window is lit, the city fills again: a second light in the same rooms
     const want = (i < Math.floor(shown) ? 1 : 0) + (i + N < Math.floor(shown) ? .6 : 0);
     if (level[i] !== want) { level[i] = calm ? want : level[i] < want ? Math.min(want, level[i] + dt * 1.6) : Math.max(want, level[i] - dt * 3); city.light(i + 1, level[i]); }

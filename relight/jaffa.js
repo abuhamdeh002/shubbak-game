@@ -220,10 +220,14 @@ void main() {
   const uView = at("uView"), uRes = at("uRes"), uT = at("uT");
 
   // How sharp this computer can paint and stay smooth: 1, or less once frames keep taking over 38 ms (a phone held at 30 fps is fine).
-  let quality = 1, mean = 16, frames = 0, before = 0;
+  // A covered window also runs slow, so once frames are quick again it tries full sharpness, twice at most.
+  let quality = 1, mean = 16, frames = 0, before = 0, tries = 2;
   function pace(ms) {
     const dt = ms - before; before = ms;
-    if (dt > 0 && dt < 250) { mean += (dt - mean) * .06; if (++frames > 60 && mean > 38 && quality > .45) { quality *= .8; frames = 0; mean = 16; } }
+    if (dt <= 0 || dt >= 250) return quality;
+    mean += (dt - mean) * .06; frames++;
+    if (frames > 60 && mean > 38 && quality > .45) { quality *= .8; frames = 0; mean = 16; }
+    else if (frames > 240 && mean < 20 && quality < 1 && tries > 0) { quality = 1; frames = 0; tries--; }
     return quality;
   }
 
