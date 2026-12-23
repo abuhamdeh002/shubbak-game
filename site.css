@@ -545,6 +545,7 @@ code, kbd, samp { font-variant-numeric: slashed-zero; font-feature-settings: "ze
   font-size: .875rem;
   padding-block: 40px calc(40px + env(safe-area-inset-bottom));
 }
+.foot .stitches { margin-bottom: 20px; }
 .foot .wrap { display: grid; gap: 14px; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; margin: 0; padding: 0; }
 .foot ul a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -574,7 +575,7 @@ h1, h2, h3, .tagline, .brand, .maker .name, .foot .tag-line { word-spacing: .12e
 [dir="rtl"] .brand { word-spacing: .3em; line-height: 1.45; }
 /* Small Arabic headings read better in Readex Pro bold (same fix as the game's settings). */
 [dir="rtl"] h3 { font-family: "Readex Pro", sans-serif; font-weight: 600; font-size: 1.2rem; }
-[dir="rtl"] [lang="en"] { word-spacing: normal; }
+[dir="rtl"] [lang="en"] { word-spacing: .12em; }
 
 /* ---------- Languages and countries: every flag from one sheet, 16 across (tools/make_countries.mjs) ---------- */
 .flags {
