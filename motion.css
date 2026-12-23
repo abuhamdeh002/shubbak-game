@@ -164,7 +164,7 @@
 .desk {
   isolation: isolate;
   position: relative;
-  height: clamp(400px, 44vw, 560px);
+  aspect-ratio: 2;   /* every window keeps its place in the puzzle at any width */
   border-radius: var(--r);
   background: radial-gradient(ellipse at 50% 120%, oklch(var(--lamp-lch) / .14), oklch(var(--lamp-lch) / .118) 15%, oklch(var(--lamp-lch) / .07) 30%, oklch(var(--lamp-lch) / .022) 45%, transparent 60%), var(--deep);
   box-shadow: inset 0 0 0 1px oklch(var(--bone-lch) / .08);
@@ -184,13 +184,15 @@
 .dwin img { width: 100%; border-radius: var(--r); pointer-events: none; -webkit-user-drag: none; }
 .dwin:hover { box-shadow: 0 18px 42px oklch(var(--shade-lch) / .5), 0 0 0 2px oklch(var(--red-lch) / .55); }
 .dwin.held { cursor: grabbing; box-shadow: 0 24px 54px oklch(var(--shade-lch) / .6), 0 0 0 2px var(--red); }
-.dwin-now { width: 38%; inset-inline-start: 4%; top: 12%; z-index: 3; }
-.dwin-past { width: 33%; inset-inline-start: 34%; top: 32%; z-index: 4; }
-.dwin-night { width: 30%; inset-inline-start: 66%; top: 6%; z-index: 2; }
+/* left, not start: the level runs left to right on the Arabic page too, as in the game */
+.dwin-now { width: 38%; left: 4%; top: 12%; z-index: 3; }
+.dwin-past { width: 33%; left: 35%; top: 36%; z-index: 4; }
+.dwin-night { width: 30%; left: 68.5%; top: 6%; z-index: 2; }
 @media (max-width: 640px) {
-  .dwin-now { width: 62%; inset-inline-start: 3%; top: 4%; }
-  .dwin-past { width: 54%; inset-inline-start: 42%; top: 36%; }
-  .dwin-night { width: 44%; inset-inline-start: 6%; top: 58%; }
+  .desk { aspect-ratio: 342 / 350; }
+  .dwin-now { width: 56%; left: 3%; top: 24%; }
+  .dwin-past { width: 52%; left: 37%; top: 44%; }
+  .dwin-night { width: 42%; left: 56%; top: 7%; }
 }
 .desk-note { margin: 16px 0 0; color: var(--bone-soft); min-height: 1.65em; }
 
@@ -342,6 +344,10 @@
 }
 /* looks 32 px, takes taps 44 px */
 .dwin-close::after { content: ""; position: absolute; inset: -6px; }
+@media (max-width: 640px) {   /* small windows: keep it off his door */
+  .dwin-close { top: -18px; right: -6px; width: 26px; height: 26px; }
+  .dwin-close::after { inset: -9px; }
+}
 .dwin-close:hover { background: var(--red); border-color: var(--red); color: var(--ink); }
 
 /* ---------- The voice, stitched ---------- */

@@ -722,15 +722,25 @@
     cv.setAttribute("aria-hidden", "true");
     area.appendChild(cv);
     var c2 = cv.getContext("2d"), dpr = 1, raf = 0, seen = true, last = 0;
-    var wins = [].slice.call(area.querySelectorAll(".dwin"));
-    var was = [];   // each window's top edge last frame: a window lifts him or carries him
-    var boy = new Image();
+    // The game's own rules: a window is a hole into his world, he stands on what shows in it, the front window wins.
+    // Ground in each picture: left, right and height as parts of the picture. A window's top edge holds him too.
+    var GROUND = {
+      now: [[0, 1, 0], [0, 1, 0.847, "home"]],
+      past: [[0, 1, 0], [0, 1, 0.962, "home"]],
+      night: [[0, 1, 0], [0, 1, 0.891], [0.063, 0.365, 0.703], [0.467, 0.768, 0.502], [0.804, 1, 0.332, "door"]]   // a missed stair lands on the street
+    };
+    var wins = [].map.call(area.querySelectorAll(".dwin"), function (w) {
+      return { el: w, ground: GROUND[w.className.match(/dwin-(\w+)/)[1]] };
+    });
+    var was = {};   // where each ground was last frame: a window carries him
+    var boy = new Image(), door = new Image();
     boy.src = base + "assets/boy.webp?v=b8b7b86f";
-    var BW = 14, G = 0.55, SPEED = 2.6, DW = 30, DH = 46, FLOOR = -2;
+    door.src = base + "assets/door.webp?v=d80e1903";
+    var BW = 14, G = 0.55;
     var keys = { l: false, r: false, jump: false }, b, won;
 
     function reset() {
-      b = { x: 16, y: area.clientHeight, vy: 0, on: FLOOR, step: 0, face: 1 };
+      b = { x: 0, y: 1e4, vy: 0, on: null, step: 0, face: 1, show: 0 };   // outside: the next step brings him home
       won = false;
       card.hidden = true;
     }
@@ -739,79 +749,87 @@
       cv.width = Math.round(area.clientWidth * dpr);
       cv.height = Math.round(area.clientHeight * dpr);
     }
-    function step(k) {
-      var a = area.getBoundingClientRect(), W = area.clientWidth, H = area.clientHeight;
-      var base = Math.round(H * 0.36), dx0 = W - 16 - DW;
-      var plats = [{ id: -1, x0: dx0 - 14, x1: W, top: base, prev: base, dx: 0 }];   // the door's sill
-      wins.forEach(function (w, i) {
-        var r = w.getBoundingClientRect();
-        var p = { id: i, x0: r.left - a.left, x1: r.right - a.left, top: r.top - a.top };
-        var o = was[i] || p;
-        was[i] = p;
-        p.prev = o.top;
-        p.dx = p.x0 - o.x0;
-        if (!w.classList.contains("gone")) plats.push(p);   // close a window and he falls
+    function step(k, t) {
+      var a = area.getBoundingClientRect(), W = area.clientWidth, H = area.clientHeight, grounds = [], open = [];
+      var tall = wins[0].el.offsetWidth * 0.15;   // his height in these pictures: his jump and stride go by it, so no jump clears a window
+      var foot = tall * 0.18;   // either foot on a ledge holds him
+      wins.forEach(function (w, n) {
+        if (w.el.classList.contains("gone")) return;   // close a window and its ground is gone
+        var r = w.el.getBoundingClientRect(), x = r.left - a.left, y = r.top - a.top;
+        open.push({ x0: x, x1: x + r.width, y0: y, y1: y + r.height, z: Number(getComputedStyle(w.el).zIndex) });
+        w.ground.forEach(function (g, i) {
+          var p = { id: n + "." + i, is: g[3], x0: x + g[0] * r.width, x1: x + g[1] * r.width, top: y + g[2] * r.height, z: open[open.length - 1].z };
+          var o = was[p.id] || p;
+          p.dx = p.x0 - o.x0;
+          p.dy = p.top - o.top;
+          was[p.id] = p;
+          grounds.push(p);
+        });
       });
-      plats.forEach(function (p) { if (p.id === b.on) b.x += p.dx; });   // ride the window being dragged
+      function shows(p, x) {   // no window in front hides this spot
+        return x > p.x0 && x < p.x1 && !open.some(function (w) { return w.z > p.z && x > w.x0 && x < w.x1 && p.top >= w.y0 && p.top < w.y1; });
+      }
+      if (b.y > H + 60) {   // he fell out of the world: back on the ground of today's window, else the past's
+        b.y = H + 61;
+        b.vy = 0;
+        b.show = 0;
+        grounds.some(function (p) {
+          if (p.is !== "home" || p.top > H) return false;
+          for (var x = Math.max(p.x0, 0) + 24; x < Math.min(p.x1, W) - 12; x += 8) {
+            if (shows(p, x)) { b.x = x - BW / 2; b.y = p.top; b.on = p.id; b.face = 1; return true; }
+          }
+        });
+      }
+      grounds.forEach(function (p) { if (p.id === b.on) { b.x += p.dx; b.y += p.dy; } });   // ride the window being dragged
       var dir = won ? 0 : (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
-      b.x = clamp(b.x + dir * SPEED * k, 0, W - BW);
+      b.x = clamp(b.x + dir * (1 + tall / 40) * k, 0, W - BW);
       if (dir) b.face = dir;
       b.step = dir ? b.step + k : 0;
-      if (keys.jump && b.on !== null && !won) b.vy = -Math.sqrt(2 * G * H * 0.22);   // about a fifth of the desk high
+      b.show = Math.min(1, b.show + 0.06 * k);
+      if (keys.jump && b.on !== null && !won) b.vy = -Math.sqrt(2 * G * tall * 1.93);
       keys.jump = false;
-      var feet = b.y;
+      var feet = b.y, cx = b.x + BW / 2;
       b.vy = Math.min(b.vy + G * k, 14);
       b.y += b.vy * k;
       b.on = null;
-      if (b.vy >= 0) {   // one-way tops: land on the highest edge his feet crossed (or that rose up under him)
+      if (b.vy >= 0) {   // one-way ground: land on the highest his feet crossed (or that rose up under him, or is a small step up)
         var best = null;
-        plats.forEach(function (p) {
-          if (b.x + BW > p.x0 + 3 && b.x < p.x1 - 3 && feet <= p.prev + 1 && b.y >= p.top && (!best || p.top < best.top)) best = p;
+        grounds.forEach(function (p) {
+          if (feet <= Math.max(p.top, p.top - p.dy) + tall / 8 && b.y >= p.top && (shows(p, cx - foot) || shows(p, cx + foot)) && (!best || p.top < best.top)) best = p;
         });
         if (best) { b.y = best.top; b.vy = 0; b.on = best.id; }
       }
-      if (b.y >= H) { b.y = H; b.vy = 0; b.on = FLOOR; }
-      if (!won && b.x + BW > dx0 && b.x < dx0 + DW && b.y > base - DH && b.y <= base + 1) win();
-      draw(W, H, base, dx0);
+      var man = Math.max(30, tall), sill = grounds.filter(function (p) { return p.is === "door"; })[0], d = null;
+      if (sill && shows(sill, (sill.x0 + sill.x1) / 2)) d = { x: (sill.x0 + sill.x1) / 2, y: sill.top, h: man * 1.3 };
+      if (d && !won && Math.abs(cx - d.x) < d.h * 0.25 && b.y > d.y - d.h && b.y <= d.y + 1) win();
+      draw(W, H, man, d, t);
     }
-    function draw(W, H, base, dx0) {
+    function draw(W, H, man, d, t) {
       c2.setTransform(dpr, 0, 0, dpr, 0, 0);
       c2.clearRect(0, 0, W, H);
-      c2.lineWidth = 2;
-      c2.lineCap = "round";
-      c2.strokeStyle = "#D9A441";
-      c2.fillStyle = "rgba(217,164,65,.14)";
-      c2.beginPath();   // the door: an arch like the opening's, on its sill
-      c2.moveTo(dx0, base);
-      c2.lineTo(dx0, base - DH + DW / 2);
-      c2.arc(dx0 + DW / 2, base - DH + DW / 2, DW / 2, Math.PI, 0);
-      c2.lineTo(dx0 + DW, base);
-      c2.fill();
-      c2.stroke();
-      c2.fillStyle = "#D9A441";
-      c2.fillRect(dx0 + DW - 9, base - DH * 0.45, 3, 4);
-      c2.strokeStyle = "#F2EBDD";
-      c2.beginPath();
-      c2.moveTo(dx0 - 14, base + 1);
-      c2.lineTo(W, base + 1);
-      c2.stroke();
-      c2.fillStyle = "#FF8A70";
-      c2.font = '600 11px "Readex Pro", sans-serif';
-      c2.textAlign = "center";
-      c2.fillText(area.getAttribute("data-door") || "THE KEY", dx0 + DW / 2, base - DH - 8);
+      if (d) {   // the game's door on the highest stair, its ring breathing
+        c2.strokeStyle = "rgba(255,138,112," + (motion ? 0.45 + 0.25 * Math.sin(t / 420) : 0.5) + ")";
+        c2.lineWidth = 1.5;
+        c2.beginPath();
+        c2.arc(d.x, d.y - d.h * 0.48, d.h * (motion ? 0.6 + 0.04 * Math.sin(t / 420) : 0.6), 0, Math.PI * 2);
+        c2.stroke();
+        if (door.naturalWidth) c2.drawImage(door, d.x - d.h * 0.367, d.y - d.h + 1, d.h * 0.735, d.h);
+      }
       var cell = b.on === null ? 13 : b.step ? Math.floor(b.step * 0.3) % 12 : 12;   // assets/boy.webp: 12 running, 1 standing, 1 in the air
       if (!boy.naturalWidth) return;
+      var s = man / 0.8;   // he fills four fifths of a cell
       c2.save();
+      c2.globalAlpha = b.show;
       c2.translate(b.x + BW / 2, b.y);
       c2.scale(b.face, 1);
-      c2.drawImage(boy, cell * 96, 0, 96, 96, -29, -56, 58, 58);
+      c2.drawImage(boy, cell * 96, 0, 96, 96, -s / 2, -s * 0.975, s, s);
       c2.restore();
     }
     function tick(t) {
       raf = 0;
       var k = last ? clamp((t - last) / 16.67, 0, 2) : 1;
       last = t;
-      step(k);
+      step(k, t);
       if (seen) raf = requestAnimationFrame(tick); else last = 0;
     }
     function win() {
