@@ -232,17 +232,6 @@
 .flood-wrap { background: var(--sepia-paper); }
 .js .flood { clip-path: circle(0% at 50% 100%); }
 
-/* ---------- Screenshots open like a window dragged open from its corner ---------- */
-.js .gallery a.settle { opacity: 0; transform: scale(.62); transform-origin: top left; }
-.js[dir="rtl"] .gallery a.settle { transform-origin: top right; }
-.js .gallery a.settle.in {
-  opacity: 1;
-  transform: none;
-  transition: transform .5s var(--settle), opacity .5s var(--settle);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-.js .gallery a.settle.in:hover { transform: translateY(-2px); transition-delay: 0s; }
-
 /* ---------- Look through a window: the liquid lens ---------- */
 .lens-sec { background: var(--ink); color: var(--bone); }
 .lens-sec .section-head p { color: var(--bone-soft); }
@@ -472,30 +461,6 @@
   .road { grid-template-columns: 1fr; }
   .road-map { width: min(320px, 100%); margin-inline: auto; }
 }
-
-/* ---------- The screenshots on a cylinder ---------- */
-.ring-on {
-  position: relative;
-  display: block;
-  height: clamp(240px, 32vw, 420px);
-  perspective: 1600px;
-  overflow: hidden;
-  touch-action: pan-y;
-  cursor: grab;
-}
-.ring { position: absolute; inset: 0; transform-style: preserve-3d; }
-.ring-on a {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(44vw, 460px);
-  translate: -50% -50%;
-  box-shadow: 0 24px 60px oklch(var(--shade-lch) / .45);
-  transition: opacity .2s ease-in-out;
-}
-.ring-on img { pointer-events: none; }
-.ring-nav { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
-.ring-btn { min-width: 48px; font-size: 1.4rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .curtain { display: none; }

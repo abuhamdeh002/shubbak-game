@@ -41,7 +41,7 @@
     timer = setTimeout(open, 1550);
   }
 
-  /* ---------- 2. Settle: things enter like paper (and screenshots open like windows) ---------- */
+  /* ---------- 2. Settle: things enter like paper ---------- */
   function settle() {
     if (!motion) return;
     var io = new IntersectionObserver(function (entries) {
@@ -50,7 +50,6 @@
       });
     }, { rootMargin: "0px 0px -8% 0px" });
     document.querySelectorAll(".settle").forEach(function (el, i) { io.observe(el); });
-    document.querySelectorAll(".gallery a").forEach(function (a, i) { a.style.setProperty("--i", i % 3); });
   }
 
   /* ---------- 3. The film: real trailer frames, scrubbed by scroll, in 4 chapters ---------- */
@@ -619,97 +618,6 @@
     stops[0].classList.add("passed");
   }
 
-  /* ---------- 11. The screenshots on a cylinder: drag it (it carries on and settles), arrows, or Tab ---------- */
-  function cylinder() {
-    var g = document.querySelector(".gallery");
-    if (!g || !motion) return;
-    var items = [].slice.call(g.children), n = items.length, step = 360 / n;
-    var ring = document.createElement("div");
-    ring.className = "ring";
-    items.forEach(function (a) { ring.appendChild(a); });
-    g.appendChild(ring);
-    g.classList.add("ring-on");
-    var rtl = doc.dir === "rtl";
-    var nav = document.createElement("div");
-    nav.className = "ring-nav";
-    var labels = rtl ? ["الصورة السابقة", "الصورة التالية"] : ["Previous screenshot", "Next screenshot"];
-    [[-1, "‹"], [1, "›"]].forEach(function (d, k) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn ring-btn";
-      b.setAttribute("aria-label", labels[k]);
-      b.textContent = rtl ? (d[0] < 0 ? "›" : "‹") : d[1];
-      b.addEventListener("click", function () { turnTo(Math.round(angle / step) * step + d[0] * step); });
-      nav.appendChild(b);
-    });
-    g.parentNode.insertBefore(nav, g.nextSibling);
-    var angle = 0, v = 0, r = 0, raf = 0, dragging = false, sx = 0, sa = 0, lx = 0, lt = 0, movedPx = 0, target = null;
-    function layout() {
-      var w = items[0].offsetWidth;
-      r = Math.round(w / 2 / Math.tan(Math.PI / n)) + 28;
-      items.forEach(function (a, k) { a.style.transform = "rotateY(" + (k * step) + "deg) translateZ(" + r + "px)"; });
-      render();
-    }
-    function render() {
-      ring.style.transform = "translateZ(" + (-r) + "px) rotateY(" + (-angle).toFixed(2) + "deg)";
-      items.forEach(function (a, k) {   // the windows facing away dim, so the front one reads
-        var d = Math.cos((k * step - angle) * Math.PI / 180);
-        a.style.opacity = (0.25 + 0.75 * Math.max(0, d)).toFixed(3);
-      });
-    }
-    function tick() {
-      raf = 0;
-      if (target !== null) {
-        angle += (target - angle) * 0.14;
-        if (Math.abs(target - angle) < 0.05) { angle = target; target = null; }
-      } else {
-        angle += v;
-        v *= 0.94;
-        if (Math.abs(v) < 0.08) { v = 0; target = Math.round(angle / step) * step; }   // settle on the nearest window
-      }
-      render();
-      if (target !== null || v) raf = requestAnimationFrame(tick);
-    }
-    function turnTo(a) { v = 0; target = a; if (!raf) raf = requestAnimationFrame(tick); }
-    // on the gallery, not the ring: near 90 and 270 degrees the ring is edge-on and Chrome stops hit testing it
-    g.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0) return;
-      dragging = true; movedPx = 0; sx = lx = e.clientX; sa = angle; lt = e.timeStamp; v = 0; target = null;
-      g.setPointerCapture(e.pointerId);
-    });
-    g.addEventListener("pointermove", function (e) {
-      if (!dragging) return;
-      var dt = e.timeStamp - lt;
-      if (dt > 0) v = v * 0.5 + (-(e.clientX - lx) * 0.22 / dt * 16) * 0.5;
-      lx = e.clientX; lt = e.timeStamp;
-      movedPx = Math.max(movedPx, Math.abs(e.clientX - sx));
-      angle = sa - (e.clientX - sx) * 0.22;
-      render();
-    });
-    function release() {
-      if (!dragging) return;
-      dragging = false;
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-    g.addEventListener("pointerup", release);
-    g.addEventListener("pointercancel", release);
-    // The gallery holds the pointer, so a click lands on it: open the front window, or turn towards the side clicked.
-    // By angle, not by position: with the ring edge-on, Chrome's own hit tests and boxes are wrong.
-    g.addEventListener("click", function (e) {
-      if (e.target.closest("a")) return;   // Enter on a link, or our own click below
-      if (movedPx > 6) { movedPx = 0; return; }   // the end of a drag
-      var b = g.getBoundingClientRect(), side = e.clientX - (b.left + b.width / 2), front = Math.round(angle / step);
-      if (Math.abs(side) > items[0].offsetWidth / 2) turnTo((front + (side > 0 ? 1 : -1)) * step);
-      else items[((front % n) + n) % n].click();
-    });
-    g.addEventListener("dragstart", function (e) { e.preventDefault(); });
-    items.forEach(function (a, k) {   // Tab brings each window to the front
-      a.addEventListener("focus", function () { turnTo(k * step + Math.round((angle - k * step) / 360) * 360); });
-    });
-    addEventListener("resize", layout);
-    layout();
-  }
-
   /* ---------- 12. Your browser is the level: the boy, gravity, and the door marked THE KEY ---------- */
   function walk() {
     var area = document.querySelector(".desk[data-play]");
@@ -901,46 +809,6 @@
     list.querySelectorAll('a[href^="#"]').forEach(function (a) { io.observe(document.querySelector(a.getAttribute("href"))); });
   }
 
-  /* ---------- 14. Lightbox: a screenshot opens large over the page; without it the link opens the file ---------- */
-  function lightbox() {
-    var g = document.querySelector(".gallery");
-    if (!g || !window.HTMLDialogElement) return;
-    var links = [].slice.call(g.querySelectorAll("a")), at = 0;
-    var say = rtl ? ["الصورة السابقة", "الصورة التالية", "إغلاق"] : ["Previous screenshot", "Next screenshot", "Close"];
-    var box = document.createElement("dialog");
-    box.className = "lightbox";
-    box.setAttribute("aria-labelledby", "lightbox-cap");
-    box.innerHTML = '<img alt=""><p id="lightbox-cap" aria-live="polite"></p><div class="lightbox-row">' +
-      '<button type="button" class="btn" aria-label="' + say[0] + '">' + (rtl ? "→" : "←") + '</button><span></span>' +
-      '<button type="button" class="btn" aria-label="' + say[1] + '">' + (rtl ? "←" : "→") + '</button>' +
-      '<button type="button" class="btn">' + say[2] + "</button></div>";
-    document.body.appendChild(box);
-    var b = box.querySelectorAll("button"), num = function (n) { return n.toLocaleString(rtl ? "ar-EG" : "en"); };
-    function show(k) {
-      at = (k + links.length) % links.length;
-      box.querySelector("img").src = links[at].href;
-      box.querySelector("p").textContent = links[at].querySelector("img").alt;
-      box.querySelector("span").textContent = num(at + 1) + " / " + num(links.length);
-    }
-    g.addEventListener("click", function (e) {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;   // "open in a new tab"
-      var a = e.target.closest("a");
-      if (!a) return;
-      e.preventDefault();
-      show(links.indexOf(a));
-      box.showModal();
-    });
-    b[0].addEventListener("click", function () { show(at - 1); });
-    b[1].addEventListener("click", function () { show(at + 1); });
-    b[2].addEventListener("click", function () { box.close(); });
-    box.addEventListener("click", function (e) { if (e.target === box) box.close(); });   // the dark around it
-    box.addEventListener("keydown", function (e) {
-      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-      if (d) { e.preventDefault(); show(at + (rtl ? -d : d)); }
-    });
-    box.addEventListener("close", function () { links[at].focus({ preventScroll: true }); });   // the ring turns to the last one seen
-  }
-
   /* ---------- 16. Languages and countries: a flag names its languages, a language lights its flags ---------- */
   function countries() {
     var box = document.querySelector(".flags"), say = document.querySelector(".flags-say");
@@ -1031,8 +899,6 @@
   lens();
   tatreez();
   road();
-  cylinder();
-  lightbox();
   relight();
   countries();
   menu();

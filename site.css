@@ -475,42 +475,6 @@ code, kbd, samp { font-variant-numeric: slashed-zero; font-feature-settings: "ze
 .facts strong { display: block; font-weight: 600; }
 .facts span { color: var(--ink-soft); }
 
-/* Gallery */
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
-}
-.gallery a {
-  display: block;
-  border-radius: var(--r);
-  overflow: hidden;
-  transition: transform .22s var(--spring), box-shadow var(--fast);
-}
-.gallery a:hover { transform: translateY(-2px); box-shadow: var(--shadow-night); }
-.gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-
-/* Lightbox: a screenshot opens large, over a dark scrim */
-.lightbox {
-  width: min(1280px, 100vw - 32px, (100dvh - 190px) * 16 / 9);
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  background: none;
-  color: var(--bone);
-  transition: opacity var(--base), transform var(--base);
-}
-@starting-style { .lightbox[open] { opacity: 0; transform: scale(.96); } }
-.lightbox::backdrop { background: oklch(var(--shade-lch) / .88); }
-.lightbox img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--r); background: var(--ink); }
-.lightbox p { min-height: 3.3em; margin: 12px 0; }
-.lightbox-row { display: flex; align-items: center; gap: 12px; }
-.lightbox-row span { font-variant-numeric: tabular-nums slashed-zero; }
-.lightbox-row button:last-child { margin-inline-start: auto; }
-html:has(.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; background: var(--deep); /* the empty scrollbar strip */ }
-
 /* Relight Jaffa: a before-and-after slider. The lit city is cropped at the lamp, never resized. */
 .relight { background: var(--night); }
 .compare { --p: 40; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--night); }
@@ -579,7 +543,7 @@ html:has(.lightbox[open]) { overflow: hidden; scrollbar-gutter: stable; backgrou
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
   .js .settle { opacity: 1; transform: none; }
-  .btn:hover, .gallery a:hover { transform: none; }
+  .btn:hover { transform: none; }
 }
 
 /* RTL tweaks */
