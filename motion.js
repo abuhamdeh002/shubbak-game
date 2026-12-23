@@ -10,35 +10,111 @@
   var clamp = function (v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a || 0, v)); };
   window.__settle = true; // tells the head fallback this file loaded
 
-  /* ---------- 1. Opening: the arch draws itself, then the iris opens (once a session) ---------- */
-  var hero = document.querySelector(".hero");
-  function lightHero() { if (hero) hero.classList.add("lit"); }
+  function script(src) {   // a file of the live city, fetched only when it is needed
+    return new Promise(function (ok, no) {
+      var s = document.createElement("script");
+      s.src = base + src + (css.getAttribute("href").match(/\?.*/) || [""])[0];
+      s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+  var cityFile = null;
+  function liveCity(cv) {
+    cityFile = cityFile || script("relight/jaffa.js");
+    return cityFile.then(function () { return window.jaffa(cv, { media: base + "relight/media/", motifs: base + "assets/tatreez.json" }); });
+  }
 
-  function intro() {
-    var seen = false;
-    try { seen = sessionStorage.getItem("shubbak-intro") === "1"; sessionStorage.setItem("shubbak-intro", "1"); } catch (e) {}
-    if (!motion || seen) { lightHero(); return; }
-    var c = document.createElement("div");
-    c.className = "curtain";
-    c.setAttribute("aria-hidden", "true");
-    c.innerHTML =
-      '<svg viewBox="0 0 200 160">' +
-      '<path class="arch" pathLength="1" d="M50 140 V68 Q52 36 100 16 Q148 36 150 68 V140"/>' +
-      '<path class="key" pathLength="1" d="M94 6 h12 l-1.5 11 h-9 z"/>' +
-      '<path class="sill" pathLength="1" d="M43 141 H157"/>' +
-      '<path class="x" d="M100 40 a7 7 0 1 1 -.1 0 M92 53 a7 7 0 1 0 .1 0 M108 53 a7 7 0 1 1 -.1 0 M100 60 V122 M100 106 h13 v12 h-13"/></svg>';
-    document.body.prepend(c);
-    var timer;
-    var events = ["pointerdown", "keydown", "wheel", "touchstart"];
-    function open() {
-      clearTimeout(timer);
-      events.forEach(function (t) { removeEventListener(t, open); });
-      c.classList.add("open");
-      lightHero();
-      setTimeout(function () { c.remove(); }, 950);
+  /* ---------- 1. Opening: scrolling opens Sitti's shutters and walks out over Jaffa, its windows lighting ---------- */
+  function opening() {
+    var sec = document.querySelector(".hero");
+    if (!sec) return null;
+    sec.classList.add("lit");
+    var stage = sec.querySelector(".scene-stage"), words = sec.querySelector(".wrap"), end = sec.querySelector(".hero-end"), view = sec.querySelector(".scene-view"), still = view.firstElementChild, play = sec.querySelector("video");
+    if (motion) play.play().catch(function () {});   // refused: the poster stays
+    if (!motion || (navigator.connection && navigator.connection.saveData)) return null;
+    sec.classList.add("opens");
+    if (words.offsetHeight > stage.clientHeight) { sec.classList.remove("opens"); return null; }   // low screen or large text: a plain page
+    var tall = matchMedia("(max-aspect-ratio: 17/20)").matches, AJAR = 1.9;   // seconds of film that play by themselves
+    var film = document.createElement("video"), cityCv = document.createElement("canvas"), roomCv = document.createElement("canvas"), halo = document.createElement("i");
+    halo.className = "halo";
+    var p = 0, at = 0, last = 0, born = 0, painted = "", near1 = 0, mine = 0, seen = true, running = false, city = null, paint = null;
+
+    function frame(t) {
+      if (!seen) { running = false; last = 0; return; }
+      requestAnimationFrame(frame);
+      born = born || t;
+      var stop = film.duration - 1 / 24, ajar = Math.min(AJAR, (t - born) / 1000);
+      at += (ajar + (stop - ajar) * clamp(p / 0.84) - at) * (1 - Math.exp(-Math.min(0.1, (t - (last || t)) / 1000) * 8));
+      last = t;
+      var w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), q = at / stop;
+      if (!film.seeking && film.readyState > 1) {
+        var lower = tall ? 1 - clamp((q - 0.2) / 0.5) : 0, key = [film.currentTime, w, h, lower].join();
+        if (key !== painted) { paint(Math.round(w * dpr), Math.round(h * dpr), rtl, lower); painted = key; }
+        if (view.firstElementChild !== cityCv) { view.replaceChildren(cityCv, halo, roomCv); }
+        if (Math.abs(film.currentTime - at) > 1 / 48) film.currentTime = at;
+      }
+      // then on, towards one dark window, and it lights: the visitor's own, if they finish the game
+      near1 += (clamp((p - 0.84) / 0.13) - near1) * 0.07;
+      if (at < 1 || !city.due(t)) return;   // the shutters are still closed
+      city.light(mine + 1, near1 * 2);
+      // far off and framed by the window at first, then all around: the same glide as the camera's (window_room.py)
+      var u = clamp((q - 0.22) / 0.7), near = u * u * u * (u * (u * 6 - 15) + 10), foot = 0.88 + 0.12 * clamp((q - 0.2) / 0.25);
+      var d = city.pace(t) * dpr, k = (w / h < 0.8 ? Math.max(w / 760, h / 1900) : Math.max(w / 1600, h / 900)) * (0.62 + 0.38 * near);
+      var mid = w / 2 + (tall ? 0 : (rtl ? -1 : 1) * 0.165 * Math.max(w, h * 16 / 9) * (1 - near));
+      if (cityCv.width !== Math.round(w * d) || cityCv.height !== Math.round(h * d)) { cityCv.width = Math.round(w * d); cityCv.height = Math.round(h * d); }
+      var x = mid - 800 * k, y = h * foot - 900 * k, z = 1 + near1, wx = x + city.slots[mine][0] * k, wy = y + city.slots[mine][1] * k;
+      city.draw({ k: k * z * d, x: (wx - (wx - x) * z) * d, y: (wy - (wy - y) * z) * d }, t / 1000);
+      end.style.opacity = halo.style.opacity = near1.toFixed(3);
+      halo.style.translate = wx.toFixed(1) + "px " + wy.toFixed(1) + "px";
     }
-    events.forEach(function (t) { addEventListener(t, open, { passive: true }); });
-    timer = setTimeout(open, 1550);
+    function go() { if (!running && seen && paint) { running = true; requestAnimationFrame(frame); } }
+    function plain(e) {
+      console.warn("No opening film, still picture on:", e && e.message);
+      paint = null; seen = false;
+      sec.classList.remove("opens");
+      words.style.cssText = "";
+      view.replaceChildren(still);
+    }
+    addEventListener("resize", function () {   // turned on its side, or too low for the words: the plain page
+      if (sec.classList.contains("opens") && (words.offsetHeight > stage.clientHeight || tall !== matchMedia("(max-aspect-ratio: 17/20)").matches)) plain({ message: "the screen changed shape" });
+    });
+    function load() {
+      film.muted = film.playsInline = true;
+      film.preload = "auto";
+      Promise.all([
+        // fetched whole, so every frame can be reached on any host
+        fetch(base + (tall ? "relight/media/home-tall.mp4?v=7ca11109" : "relight/media/home.mp4?v=c5ca7166")).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+          return new Promise(function (ok, no) {
+            film.onloadeddata = ok; film.onerror = function () { no(new Error("film")); };
+            film.src = URL.createObjectURL(b);
+            film.load();
+          });
+        }),
+        script("relight/room.js"),
+        liveCity(cityCv)
+      ]).then(function (all) {
+        if (!sec.classList.contains("opens")) return;
+        city = all[2];
+        var far = function (s) { return Math.abs(s[0] - 800) + Math.abs(s[1] - 440); };
+        city.slots.forEach(function (s, i) { if (far(s) < far(city.slots[mine])) mine = i; });
+        var first = window.roomPainter(roomCv, film);
+        return film.play().then(function () { film.pause(); film.currentTime = 0; }, function () {}).then(function () { paint = first; go(); });   // iPhones show no frame of a film that never played
+      }).catch(plain);
+    }
+    if (document.readyState === "complete") load(); else addEventListener("load", load);
+
+    return function (vh) {
+      if (!sec.classList.contains("opens")) return;
+      var r = sec.getBoundingClientRect(), way = r.height - stage.clientHeight;
+      p = clamp((vh - stage.clientHeight - r.top) / way);
+      seen = r.bottom > 0;
+      var gone = clamp((p - 0.03) / 0.2);
+      words.style.opacity = (1 - gone).toFixed(3);
+      words.style.transform = "translate3d(0," + (-gone * 60).toFixed(1) + "px,0)";
+      words.style.visibility = gone < 1 ? "" : "hidden";
+      if (gone < 1) play.play().catch(function () {}); else play.pause();
+      go();
+    };
   }
 
   /* ---------- 2. Settle: things enter like paper ---------- */
@@ -73,15 +149,23 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = Math.round(canvas.clientWidth * dpr);
       canvas.width = w;
-      canvas.height = Math.round(w * 416 / 1024);
+      square = matchMedia("(max-width: 820px)").matches;
+      canvas.height = square ? w : Math.round(w * 416 / 1024);
       shown = -1;
       draw();
+    }
+    // phones see a square of each frame, around the action: [frame, middle of the action across the picture]
+    var square = false, eye = [[0, .33], [6, .38], [12, .5], [21, .5], [22, .24], [30, .46], [36, .66], [43, .8], [44, .45], [66, .5], [72, .55], [84, .8], [93, .76], [94, .3], [108, .42], [125, .45], [126, .35], [144, .32], [162, .4]];
+    function look(f) {
+      for (var i = 1; i < eye.length && eye[i][0] < f; i++);
+      var a = eye[i - 1], b = eye[Math.min(i, eye.length - 1)];
+      return clamp((a[1] + (b[1] - a[1]) * clamp((f - a[0]) / Math.max(1, b[0] - a[0]))) * 1024 - 208, 0, 608);
     }
     function draw() {
       if (want === shown) return;
       for (var d = 0; d < total; d++) { // nearest frame that has loaded
         var im = frames[want - d] || frames[want + d];
-        if (im) { ctx.drawImage(im, 0, 0, canvas.width, canvas.height); shown = frames[want] ? want : -1; return; }
+        if (im) { ctx.drawImage(im, square ? look(want) : 0, 0, square ? 416 : 1024, 416, 0, 0, canvas.width, canvas.height); shown = frames[want] ? want : -1; return; }
       }
     }
     function load() {
@@ -204,19 +288,10 @@
     addEventListener("resize", function () { wins.forEach(place); });
   }
 
-  /* ---------- 5. Scroll-linked pieces: hero depth, places band, Sitti's letter, the ink flood ---------- */
+  /* ---------- 5. Scroll-linked pieces: places band, Sitti's letter, the ink flood ---------- */
   function scrollers() {
     if (!motion) return [];
     var out = [];
-    var bg = document.querySelector(".hero-bg img");
-    var inner = document.querySelector(".hero .wrap");
-    if (bg && inner) out.push(function (vh, y) {
-      if (y > vh * 1.3) return;
-      bg.style.transform = "translate3d(0," + (y * 0.16).toFixed(1) + "px,0) scale(1.08)";
-      inner.style.transform = "translate3d(0," + (y * 0.3).toFixed(1) + "px,0)";
-      inner.style.opacity = (1 - clamp(y / (vh * 0.85)) * 0.85).toFixed(3);
-    });
-
     var band = document.querySelector(".places");
     if (band) {
       var row = band.querySelector(".places-row");
@@ -268,8 +343,8 @@
     var parts = scrollers();
     var f = film();
     if (f) parts.push(f);
-    var fl = fly();
-    if (fl) parts.push(fl);
+    var o = opening();
+    if (o) parts.push(o);
     if (!parts.length) return;
     var ticking = false;
     function frame() {
@@ -541,31 +616,43 @@
     }
   }
 
-  /* ---------- 9. Flythrough: scrolling flies the camera down a tunnel of the game's windows ---------- */
-  function fly() {
-    var sec = document.querySelector(".fly");
-    if (!sec || !motion) return null;
-    sec.classList.add("fly-on");
-    var track = sec.querySelector(".fly-track"), world = sec.querySelector(".fly-world");
-    var head = sec.querySelector(".fly-text"), tail = sec.querySelector(".fly-end");
-    var wins = [].slice.call(sec.querySelectorAll(".fly-win"));
-    var depths = wins.map(function (w) { return parseFloat(w.style.getPropertyValue("--z")) || 0; });
-    var far = Math.max.apply(null, depths) + 700;
-    return function (vh) {
-      var r = track.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 1.5) return;
-      var p = clamp(-r.top / (r.height - vh));
-      var cam = p * far;
-      world.style.transform = "translate3d(0,0," + cam.toFixed(1) + "px)";
-      for (var k = 0; k < wins.length; k++) {
-        var ez = cam - depths[k];   // > 0: in front of the screen plane; past ~600 it would hit the viewer
-        var o = ez > 650 ? 0 : ez > 350 ? (650 - ez) / 300 : ez < -2800 ? 0 : ez < -1900 ? (ez + 2800) / 900 : 1;
-        wins[k].style.opacity = o.toFixed(3);
-        wins[k].style.visibility = o > 0 ? "visible" : "hidden";
-      }
-      head.style.opacity = (1 - clamp(p * 5)).toFixed(3);
-      tail.style.opacity = clamp((p - 0.82) * 6).toFixed(3);
-    };
+  /* ---------- 9. The voice, stitched: each column of crosses is how loud the clip is there ---------- */
+  function voice() {
+    var a = document.querySelector("audio[data-wave]");
+    if (!a) return;
+    var wave = a.getAttribute("data-wave").split("").map(Number), say = rtl ? ["شغّل المقطع", "أوقف المقطع", "موضع المقطع"] : ["Play the clip", "Pause the clip", "Place in the clip"];
+    var box = document.createElement("div");
+    box.className = "song";
+    box.innerHTML = '<button type="button" class="btn song-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4v16l13-8z"/><path class="pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>' +
+      '<div class="song-wave"><canvas aria-hidden="true"></canvas><canvas class="sung" aria-hidden="true"></canvas><input type="range" min="0" max="24" step="0.1" value="0"></div><span class="song-time" aria-hidden="true"></span>';
+    var btn = box.querySelector("button"), cvs = box.querySelectorAll("canvas"), bar = box.querySelector("input"), time = box.querySelector(".song-time");
+    bar.setAttribute("aria-label", say[2]);
+    var num = function (s) { s = Math.floor(s); return rtl ? "٠:" + (s < 10 ? "٠" : "") + s.toLocaleString("ar-EG") : "0:" + (s < 10 ? "0" : "") + s; };
+    function show() {
+      var t = Number(bar.value), left = (100 - t / 24 * 100).toFixed(2) + "%";
+      cvs[1].style.clipPath = rtl ? "inset(0 0 0 " + left + ")" : "inset(0 " + left + " 0 0)";
+      time.textContent = num(t) + " / " + num(24);
+      bar.setAttribute("aria-valuetext", num(t));
+    }
+    function state() { btn.setAttribute("aria-label", say[a.paused ? 0 : 1]); box.classList.toggle("on", !a.paused); if (!a.paused) requestAnimationFrame(tick); }
+    function tick() { if (a.paused) return; bar.value = a.currentTime; show(); requestAnimationFrame(tick); }
+    function sew() {
+      var few = cvs[0].clientWidth < 640, w = few ? wave.filter(function (v, i) { return i % 2; }) : wave.slice(), mid = 8, grid = [];
+      if (rtl) w.reverse();
+      for (var y = 1; y < 16; y++) grid.push(w.map(function (v) { return Math.abs(y - mid) < v ? "x" : " "; }).join(""));
+      [].forEach.call(cvs, function (c, i) {
+        var d = Math.min(2, window.devicePixelRatio || 1);
+        c.width = Math.round(c.clientWidth * d); c.height = Math.round(c.clientWidth * d * 15 / w.length);
+        stitch(c, grid, { x: getComputedStyle(c).color });
+      });
+    }
+    btn.addEventListener("click", function () { if (a.paused) a.play().catch(state); else a.pause(); });
+    ["play", "pause", "ended"].forEach(function (e) { a.addEventListener(e, state); });
+    a.addEventListener("error", function () { box.replaceWith(a); });   // back to the browser's own player and its message
+    bar.addEventListener("input", function () { a.currentTime = Number(bar.value); show(); });
+    a.replaceWith(box);
+    addEventListener("resize", sew);
+    sew(); show(); state();
   }
 
   /* ---------- 10. The road home: click a place and a red thread draws his road there ---------- */
@@ -578,7 +665,11 @@
     var view = box.querySelector(".road-view"), pic = view.querySelector("img");
     var title = view.querySelector(".road-title"), line = view.querySelector(".road-line");
     var shown = 0, raf = 0;
-    stops.forEach(function (s) { var im = new Image(); im.src = s.getAttribute("data-img"); });   // so a click swaps at once
+    new IntersectionObserver(function (es, io) {   // fetched as the map comes near, so a click swaps at once
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect();
+      stops.forEach(function (s) { new Image().src = s.getAttribute("data-img"); });
+    }, { rootMargin: "800px" }).observe(box);
     function placeStops() {
       var sr = svg.getBoundingClientRect(), br = box.querySelector(".road-map").getBoundingClientRect(), k = sr.width / 360;
       stops.forEach(function (s) {
@@ -633,6 +724,8 @@
     var c2 = cv.getContext("2d"), dpr = 1, raf = 0, seen = true, last = 0;
     var wins = [].slice.call(area.querySelectorAll(".dwin"));
     var was = [];   // each window's top edge last frame: a window lifts him or carries him
+    var boy = new Image();
+    boy.src = base + "assets/boy.webp?v=b8b7b86f";
     var BW = 14, G = 0.55, SPEED = 2.6, DW = 30, DH = 46, FLOOR = -2;
     var keys = { l: false, r: false, jump: false }, b, won;
 
@@ -706,25 +799,13 @@
       c2.font = '600 11px "Readex Pro", sans-serif';
       c2.textAlign = "center";
       c2.fillText(area.getAttribute("data-door") || "THE KEY", dx0 + DW / 2, base - DH - 8);
-      var cx = b.x + BW / 2, y = b.y, sw = motion ? Math.sin(b.step * 0.35) * 4 : 0, f = b.face;
-      c2.strokeStyle = c2.fillStyle = "#F2EBDD";
-      c2.lineWidth = 3;
-      c2.beginPath();   // the boy: legs, body, head
-      c2.moveTo(cx, y - 12); c2.lineTo(cx - 2 + sw, y - 1);
-      c2.moveTo(cx, y - 12); c2.lineTo(cx + 2 - sw, y - 1);
-      c2.moveTo(cx, y - 12); c2.lineTo(cx, y - 21);
-      c2.stroke();
-      c2.beginPath();
-      c2.arc(cx, y - 25.5, 4.5, 0, 6.2832);
-      c2.fill();
-      c2.strokeStyle = "#EF4A2F";   // Sitti's key on its red thread
-      c2.lineWidth = 1.5;
-      c2.beginPath();
-      c2.moveTo(cx, y - 20);
-      c2.lineTo(cx + 3 * f, y - 15);
-      c2.stroke();
-      c2.fillStyle = "#D9A441";
-      c2.fillRect(cx + 3 * f - 1.5, y - 15, 3, 4);
+      var cell = b.on === null ? 13 : b.step ? Math.floor(b.step * 0.3) % 12 : 12;   // assets/boy.webp: 12 running, 1 standing, 1 in the air
+      if (!boy.naturalWidth) return;
+      c2.save();
+      c2.translate(b.x + BW / 2, b.y);
+      c2.scale(b.face, 1);
+      c2.drawImage(boy, cell * 96, 0, 96, 96, -29, -56, 58, 58);
+      c2.restore();
     }
     function tick(t) {
       raf = 0;
@@ -874,14 +955,9 @@
     }
     function load() {
       loading = true;
-      var s = document.createElement("script"), v = (css.getAttribute("href").match(/\?.*/) || [""])[0];
-      s.src = base + "relight/jaffa.js" + v;
-      s.onload = function () {
-        window.jaffa(cv, { media: base + "relight/media/", motifs: base + "assets/tatreez.json" }).then(function (c) {
-          city = c; set(); cv.setAttribute("aria-hidden", "true"); box.insertBefore(cv, lamp); requestAnimationFrame(frame);
-        }).catch(function (e) { console.warn("Live Jaffa off, stills on:", e.message); });
-      };
-      document.head.appendChild(s);
+      liveCity(cv).then(function (c) {
+        city = c; set(); cv.setAttribute("aria-hidden", "true"); box.insertBefore(cv, lamp); requestAnimationFrame(frame);
+      }).catch(function (e) { console.warn("Live Jaffa off, stills on:", e.message); });
     }
     new IntersectionObserver(function (es) {
       var now = es[es.length - 1].isIntersecting;
@@ -891,13 +967,13 @@
     }, { rootMargin: "300px" }).observe(box);
   }
 
-  intro();
   settle();
   desk();
   erase();
   walk();
   lens();
   tatreez();
+  voice();
   road();
   relight();
   countries();

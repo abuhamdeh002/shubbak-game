@@ -9,10 +9,10 @@
 <link rel="icon" href="assets/icon.png?v=2" type="image/png">
 <link rel="alternate" hreflang="en" href="./">
 <link rel="alternate" hreflang="ar" href="ar/">
-<link rel="preload" href="fonts/ReemKufi.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="fonts/ReadexPro.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site.css?v=04e235ee">
-<link rel="stylesheet" href="motion.css?v=04e235ee">
+<link rel="preload" href="fonts/ReemKufi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ReadexPro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=5a09d1a2">
+<link rel="stylesheet" href="motion.css?v=5a09d1a2">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SHUBBAK · شبّاك">
 <meta property="og:description" content="Your desktop windows are the level. Carry Sitti’s key home.">
@@ -28,14 +28,14 @@
 <meta name="twitter:title" content="SHUBBAK · شبّاك">
 <meta name="twitter:description" content="Your desktop windows are the level. Carry Sitti’s key home.">
 <script>if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window)document.documentElement.classList.add("js"),setTimeout(function(){window.__settle||document.documentElement.classList.remove("js")},2500)</script>
-<script src="motion.js?v=04e235ee" defer></script>
+<script src="motion.js?v=5a09d1a2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" translate="no">SHUBBAK · <span lang="ar">شبّاك</span></a>
+    <a class="brand" href="#top" translate="no">SHUBBAK<span class="brand-more"> · <span lang="ar">شبّاك</span></span></a>
     <nav aria-label="Main">
       <button type="button" class="menu-btn" popovertarget="site-menu" aria-label="Menu"><span aria-hidden="true"></span></button>
       <ul id="site-menu" class="site-menu" popover>
@@ -54,12 +54,20 @@
 
 <main id="main">
 
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero-bg" aria-hidden="true">
-    <img src="assets/hero.jpg?v=4b12abeb" alt="" width="798" height="280">
+<section class="hero scene" id="top" aria-labelledby="hero-title">
+  <div class="scene-stage">
+  <!-- a still of the closed window; motion.js lays the film and the live city over it (relight/room.js, relight/jaffa.js) -->
+  <div class="scene-view" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 17/20)" srcset="relight/media/home-tall.webp?v=decc6d1c">
+      <img src="relight/media/home.webp?v=133a6227" alt="" width="1600" height="900" fetchpriority="high">
+    </picture>
   </div>
   <div class="wrap">
-    <h1 id="hero-title" class="hero-in" style="--i:0"><img src="assets/logo.webp?v=9fd6f5b1" alt="SHUBBAK · شبّاك" width="767" height="960" fetchpriority="high"></h1>
+    <div class="hero-top">
+      <h1 id="hero-title" class="hero-in" style="--i:0"><img src="assets/logo.webp?v=9fd6f5b1" alt="SHUBBAK · شبّاك" width="767" height="960"></h1>
+      <video class="hero-play hero-in" style="--i:1" src="assets/loop.mp4?v=c452ded5" poster="assets/loop.webp?v=4a7dab42" width="640" height="272" muted loop playsinline preload="none" role="img" aria-label="From the game: the player drags a small window under the boy; he climbs it and reaches the door."></video>
+    </div>
     <p class="tagline hero-in" style="--i:1">every window is a way home.</p>
     <p class="tagline-ar hero-in" style="--i:2" lang="ar" dir="rtl">كلّ شبّاك دربٌ إلى الدار</p>
     <p class="lede hero-in" style="--i:3">A puzzle game played on your real desktop windows. Drag them under a Palestinian boy to build his road home, carrying his grandmother’s key.</p>
@@ -67,39 +75,19 @@
       <a class="btn btn-primary" href="https://store.steampowered.com/search/?term=shubbak">Wishlist on Steam</a>
       <a class="btn" href="https://store.steampowered.com/search/?term=shubbak">Play the Free Demo</a>
     </div>
-    <p class="meta hero-in" style="--i:5">Windows PC · <span translate="no">$4.99</span> · English &amp; <span lang="ar">العربية</span> · 104 puzzles in 14 acts</p>
-    <p class="scroll-cue hero-in" style="--i:6" aria-hidden="true">Scroll to walk the road</p>
+    <p class="meta hero-in" style="--i:5">Windows PC · <span translate="no">$4.99</span> · English &amp; <bdi lang="ar">العربية</bdi> · 104 puzzles in 14 acts</p>
+    <p class="scroll-cue hero-in" style="--i:6" aria-hidden="true">Scroll to open the window</p>
+  </div>
+  <p class="hero-end">Finish the game, and one of these windows is yours.</p>
   </div>
 </section>
 <div class="stitches sew settle" aria-hidden="true"></div>
-
-<section id="fly" class="fly" aria-labelledby="fly-title">
-  <div class="fly-track">
-    <div class="fly-stage">
-      <div class="fly-world" aria-hidden="true">
-          <div class="fly-win" style="--x:-24;--y:-14;--z:400"><img src="assets/01_shubbak.jpg?v=15632965" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:22;--y:10;--z:1000"><img src="assets/02_dawn.jpg?v=8f7600b3" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:-20;--y:14;--z:1600"><img src="assets/03_key.jpg?v=bf8b3a4c" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:24;--y:-12;--z:2200"><img src="assets/04_sumud.jpg?v=bfb21e33" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:-22;--y:-8;--z:2800"><img src="assets/05_gaza.jpg?v=cc93f180" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:20;--y:14;--z:3400"><img src="assets/06_haifa.jpg?v=bf56a38e" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:-18;--y:10;--z:4000"><img src="assets/07_bethlehem.jpg?v=b934bbba" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:22;--y:-14;--z:4600"><img src="assets/08_lydd.jpg?v=34731b0d" alt="" width="1600" height="900" loading="lazy"></div>
-      </div>
-      <div class="fly-text">
-        <p class="caption">Scroll to fly through</p>
-        <h2 id="fly-title">His road runs through your windows.</h2>
-      </div>
-      <p class="fly-end">104 puzzles. 14 acts. One road home.</p>
-    </div>
-  </div>
-</section>
 
 <section id="lens" class="lens-sec" aria-labelledby="lens-title">
   <div class="wrap">
     <div class="section-head settle">
       <p class="caption">Look through a window</p>
-      <h2 id="lens-title">The past is still there.</h2>
+      <h2 id="lens-title">See the street as it was.</h2>
       <p>Move over today’s street to see it as it was. On a phone, drag a finger across it. Or pick a time below.</p>
     </div>
     <div class="lens window settle">
@@ -135,7 +123,7 @@
       <li class="chapter active">
         <div class="chapter-text">
           <span class="chapter-num" aria-hidden="true">01</span>
-          <h3>Your windows are his world.</h3>
+          <h3>Drag a window. Make a road.</h3>
           <p>Drag a window under him and it becomes ground. Shrink it to a ledge, stack it into stairs, close it to let him fall.</p>
         </div>
         <img class="chapter-still" src="assets/film/030.webp?v=c5d1ecca" alt="From the game: the boy walks across a row of open windows, and a small ladder window is dragged under him." width="1024" height="416" loading="lazy">
@@ -174,9 +162,9 @@
   <div class="wrap">
     <div class="section-head settle">
       <p class="caption">Try it</p>
-      <h2 id="try-title">Your browser is the level.</h2>
-      <p id="try-how">These are real windows from level 20. Drag one, or tap it to bring it to the top. With a keyboard, Tab to a window and use the arrow keys (Shift moves further).</p>
-      <p id="try-play">Now walk him home. Drag windows under him to build his road to the door marked THE KEY. Click the desk, then walk with ← → or A D, and jump with Space. On a phone, hold the buttons under the desk.</p>
+      <h2 id="try-title">Walk him home.</h2>
+      <p id="try-how">Drag a window under him. Get him to the door.</p>
+      <p id="try-play" class="keys">Click the desk, then walk with A and D and jump with Space. Or Tab to a window and move it with the arrow keys.</p>
     </div>
     <div class="desk settle" data-play tabindex="0" role="group" aria-label="The desk: walk the boy to the door" aria-describedby="try-play">
       <div class="dwin dwin-now" tabindex="0" role="group" data-close="Close the window of today" aria-roledescription="Draggable window" aria-label="The present-day window, “20 · dawn”: a street of old houses and olive trees." aria-describedby="try-how">
@@ -272,10 +260,10 @@
       <p class="caption">The voice</p>
       <h2 id="voice-title">No instruments. Only voices.</h2>
       <p>The only music in SHUBBAK is one wordless choir, slowed and softened, with a woman’s hum rising out of it. When he reaches a door, the voices rise to meet him.</p>
-      <audio controls preload="none" src="assets/voice.wav?v=919514e2" aria-describedby="voice-note">
-        Your browser can’t play this clip. <a href="assets/voice.wav?v=919514e2">Download the 24-second clip (WAV, 1&nbsp;MB)</a>.
+      <audio controls preload="none" data-wave="11133456645435564565456654434674466545675787454766766665543111111557566365542111" src="assets/voice.m4a?v=e4fe5845" aria-describedby="voice-note">
+        Your browser can’t play this clip. <a href="assets/voice.m4a?v=e4fe5845">Download the 24-second clip (M4A, 240&nbsp;KB)</a>.
       </audio>
-      <p class="note" id="voice-note">A 24-second excerpt from Act I. Wordless singing, no lyrics. It plays only when you press play.</p>
+      <p class="note" id="voice-note">An early sketch for Act I, 24 seconds long, from before the choir. Wordless singing, no lyrics. It plays only when you press play.</p>
     </div>
   </div>
 </section>
@@ -292,8 +280,8 @@
       <li><strong><a href="#languages">160 languages</a></strong><span>English and Arabic by the maker, the rest machine-translated, with a right-to-left interface and Arabic-first type.</span></li>
       <li><strong>Comfort options</strong><span>Reduce motion, text size up to 125%, low detail, keyboard control of every window, partial controller support.</span></li>
       <li><strong>Gentle help</strong><span>Stuck for a while? A quiet hint appears. Every chapter can be replayed.</span></li>
-      <li><strong>Private</strong><span>Reads only where your windows are, never their titles, contents or pixels. On levels that use your windows it also notices his movement keys (arrows, A, D, W, Space) while another window is in front, and no other key. No network code of its own; on Steam, Steam keeps your finish and shows friends which act you are in. Both window and key reading can be turned off in Settings.</span></li>
       <li><strong>Free demo</strong><span>Acts I to III: the first 17 puzzles, by way of Akka and Yafa to Bethlehem.</span></li>
+      <li><strong>Private</strong><span>Reads only where your windows are, never their titles, contents or pixels. On levels that use your windows it also notices his movement keys (arrows, A, D, W, Space) while another window is in front, and no other key. No network code of its own; on Steam, Steam keeps your finish and shows friends which act you are in. Both window and key reading can be turned off in Settings.</span></li>
     </ul>
   </div>
 </section>
@@ -337,6 +325,25 @@
       </div>
     </div>
     <p class="relight-go settle"><a class="btn" href="relight/">Go to the City</a></p>
+  </div>
+</section>
+
+<section class="scene last" aria-labelledby="last-title">
+  <div class="scene-stage">
+    <div class="scene-view" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 17/20)" srcset="relight/media/home-open-tall.webp?v=bad1e0d4">
+        <img src="relight/media/home-open.webp?v=4bc12aa9" alt="" width="1600" height="900" loading="lazy">
+      </picture>
+    </div>
+    <div class="wrap">
+      <h2 id="last-title">Take the key.</h2>
+      <p class="lede">Every window is a way home.</p>
+      <div class="cta">
+      <a class="btn btn-primary" href="https://store.steampowered.com/search/?term=shubbak">Wishlist on Steam</a>
+      <a class="btn" href="https://store.steampowered.com/search/?term=shubbak">Play the Free Demo</a>
+    </div>
+    </div>
   </div>
 </section>
 

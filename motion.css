@@ -1,40 +1,9 @@
 /* SHUBBAK site: motion layer for motion.js. Everything here degrades to a still page.
-   Timings: UI 0.15-0.3 s, reveals 0.5 s, leave 0.16 s, iris 0.85 s (the one cinematic moment).
+   Timings: UI 0.15-0.3 s, reveals 0.5 s, leave 0.16 s.
    --wind backs off a little first (anticipation) and overshoots a little (follow through). */
 :root { --settle: cubic-bezier(.33, 1, .68, 1); --iris-ease: cubic-bezier(.65, 0, .35, 1); --wind: cubic-bezier(.36, -.3, .3, 1.3); }
 
-/* ---------- Opening: the arch draws, then the iris opens (the game's level reveal) ---------- */
-@property --iris { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  pointer-events: none;
-  -webkit-mask: radial-gradient(circle at 50% 46%, transparent var(--iris), #000 calc(var(--iris) + 1px));
-  mask: radial-gradient(circle at 50% 46%, transparent var(--iris), #000 calc(var(--iris) + 1px));
-  transition: --iris .85s var(--iris-ease), opacity .85s var(--iris-ease);
-}
-.curtain.open { --iris: 120vmax; }
-.curtain svg { width: min(300px, 56vw); overflow: visible; }
-.curtain path {
-  fill: none;
-  stroke: var(--bone);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.curtain .arch { animation: draw .95s var(--settle) .05s forwards; }
-.curtain .key { animation: draw .3s var(--settle) .7s forwards; }
-.curtain .sill { stroke-width: 3; animation: draw .4s var(--settle) .7s forwards; }
-.curtain .x { stroke: var(--red); stroke-width: 2.2; stroke-dasharray: none; stroke-dashoffset: 0; opacity: 0; animation: pop .3s ease-out .85s forwards; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes pop { to { opacity: 1; } }
-
-/* ---------- Hero: pieces settle in one after another, then drift with scroll ---------- */
+/* ---------- Hero: pieces settle in one after another; then the scroll opens the window ---------- */
 .js .hero-in { opacity: 0; transform: translateY(10px); }
 .js .hero.lit .hero-in {
   opacity: 1;
@@ -42,7 +11,35 @@
   transition: opacity .5s var(--settle), transform .5s var(--settle);
   transition-delay: calc(var(--i, 0) * 110ms + 150ms);
 }
-.js .hero-bg img, .js .hero .wrap { will-change: transform; }
+.opens { height: 320svh; }
+.opens .scene-stage { position: sticky; top: calc(56px + env(safe-area-inset-top)); height: calc(100vh - 56px); height: calc(100svh - 56px); min-height: 0; }
+/* the one window that lights at the end */
+.halo {
+  position: absolute;
+  left: -130px;
+  top: -130px;
+  width: 260px;
+  height: 260px;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, oklch(var(--lamp-lch) / .75), oklch(var(--lamp-lch) / .42) 12%, oklch(var(--lamp-lch) / .2) 30%, oklch(var(--lamp-lch) / .07) 60%, transparent);
+}
+.hero-end { display: none; }
+.opens .hero-end {
+  display: block;
+  position: absolute;
+  inset-inline: 24px;
+  bottom: 6%;
+  margin: 0;
+  opacity: 0;
+  text-align: center;
+  text-wrap: balance;
+  font: 600 clamp(1.6rem, 1rem + 2.4vw, 3rem)/1.25 "Reem Kufi", sans-serif;
+  word-spacing: .12em;
+  text-shadow: 0 2px 28px oklch(var(--deep-lch) / .9);
+}
+[dir="rtl"] .hero-end { word-spacing: .3em; line-height: 1.5; }
+.hero:not(.opens) .scroll-cue { display: none; }
 .scroll-cue {
   margin: 28px 0 0;
   font-size: .75rem;
@@ -100,7 +97,7 @@
 }
 
 /* ---------- The film with motion: pinned, scrubbed by scroll ---------- */
-.film-on .film-track { height: 480svh; padding: 0; }
+.film-on .film-track { height: 400svh; padding: 0; }
 .film-on .film-stage {
   position: sticky;
   top: 56px;
@@ -109,22 +106,21 @@
   width: min(var(--wrap), 100% - var(--gutter));
   margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(240px, 1fr) 2.1fr;
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  gap: 16px 48px;
+  align-content: center;
+  gap: 32px;
+  background: var(--ink);   /* what the footage's own black gives way to */
 }
 .film-on .film-canvas {
   display: block;
-  grid-column: 2;
-  grid-row: 1;
-  width: 100%;
+  width: min(100%, (100svh - 330px) * 1024 / 416);
+  margin-inline: auto;
   aspect-ratio: 1024 / 416;
+  mix-blend-mode: lighten;
   --edge: linear-gradient(90deg, #0000, #0002 1.25%, #0008 2.5%, #000d 3.75%, #000 5% 95%, #000d 96.25%, #0008 97.5%, #0002 98.75%, #0000);
   -webkit-mask: var(--edge);
   mask: var(--edge);
 }
-.film-on .chapters { grid-column: 1; grid-row: 1; gap: 0; }
+.film-on .chapters { gap: 0; }
 .film-on .chapter {
   grid-area: 1 / 1;
   display: block;
@@ -138,12 +134,14 @@
   transition: opacity .5s var(--settle), transform .5s var(--settle);
 }
 .film-on .chapter-still { display: none; }
+@media (min-width: 821px) {
+  .film-on .chapter-text { display: grid; grid-template-columns: auto 1fr 1.3fr; gap: 40px; align-items: center; }
+  .film-on .chapter-num { margin: 0; }
+  .film-on .chapter-text p { margin: 0; }
+}
 .film-on .film-progress {
   display: block;
-  grid-column: 1 / -1;
-  grid-row: 2;
   height: 8px;
-  margin-bottom: 28px;
   background: oklch(var(--bone-lch) / .08);
   border-radius: 2px;
   overflow: hidden;
@@ -157,16 +155,14 @@
 }
 [dir="rtl"] .film-progress span { transform-origin: right; background-position: right center; }
 @media (max-width: 820px) {
-  .film-on .film-stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: center; }
-  .film-on .film-canvas { grid-column: 1; grid-row: 1; }
-  .film-on .chapters { grid-column: 1; grid-row: 2; }
-  .film-on .film-progress { grid-row: 3; }
+  .film-on .film-canvas { aspect-ratio: 1; width: min(100%, 100svh - 380px); }   /* cropped to the action, which it follows */
   .chapter-num { font-size: 3rem; }
 }
 
 /* ---------- Try it: the desk ---------- */
 .desk-sec { background: var(--night); }
 .desk {
+  isolation: isolate;
   position: relative;
   height: clamp(400px, 44vw, 560px);
   border-radius: var(--r);
@@ -222,6 +218,7 @@
 .desk-pad { display: flex; gap: 10px; margin-top: 12px; }
 .desk-pad .btn { flex: 1; min-height: 48px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 @media (hover: hover) and (pointer: fine) { .desk-pad { display: none; } }
+@media not ((hover: hover) and (pointer: fine)) { .keys { display: none; } }
 .dragging, .dragging * { user-select: none; }
 
 /* ---------- Sitti's letter inks in, word by word ---------- */
@@ -329,7 +326,7 @@
 .dwin-close {
   position: absolute;
   top: -12px;
-  inset-inline-end: -12px;
+  right: -12px;   /* the pictures' title bars start at the left on both pages */
   width: 32px;
   height: 32px;
   display: grid;
@@ -347,61 +344,23 @@
 .dwin-close::after { content: ""; position: absolute; inset: -6px; }
 .dwin-close:hover { background: var(--red); border-color: var(--red); color: var(--ink); }
 
-/* ---------- Flythrough: a tunnel of the game's windows ---------- */
-.fly { background: var(--deep); color: var(--bone); }
-.fly-track { position: relative; }
-.fly-stage {
-  position: relative;
-  height: 72svh;
-  min-height: 420px;
-  overflow: hidden;
-  perspective: 1000px;
-  display: grid;
-  place-items: center;
+/* ---------- The voice, stitched ---------- */
+.song { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; margin-block: 16px 8px; }
+.song-btn { width: 72px; height: 72px; padding: 0; background: var(--bone); color: var(--ink); border-color: var(--bone); }
+.song-btn:hover { background: var(--red); color: var(--ink); }
+.song-btn svg { width: 28px; height: 28px; fill: currentColor; }
+.song .pause, .song.on .play { display: none; }
+.song.on .pause { display: block; }
+.song-wave { position: relative; display: grid; border-radius: var(--r); }
+.song-wave canvas { grid-area: 1 / 1; width: 100%; color: oklch(var(--bone-lch) / .3); }
+.song-wave .sung { color: var(--red); }
+.song-wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.song-wave:has(:focus-visible) { outline: 3px solid var(--red); outline-offset: 6px; }
+.song-time { font-variant-numeric: tabular-nums slashed-zero; color: var(--bone-soft); min-width: 6.5em; }
+@media (max-width: 640px) {
+  .song { grid-template-columns: auto 1fr; gap: 16px; }
+  .song-wave { grid-column: 1 / -1; grid-row: 1; }
 }
-.fly-on .fly-track { height: 420svh; }
-.fly-on .fly-stage { position: sticky; top: 56px; height: calc(100vh - 56px); height: calc(100svh - 56px); }
-.fly-world { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.fly-win {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(46vw, 640px);
-  aspect-ratio: 16 / 9;
-  transform: translate(-50%, -50%) translate3d(calc(var(--x) * 1vw), calc(var(--y) * 1svh), calc(var(--z) * -1px));
-}
-.fly-win img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* the screenshots carry a dark margin round the windows: fade it out on all four sides */
-  --fade-x: linear-gradient(90deg, #0000 2%, #0002 5%, #0008 8%, #000d 11%, #000 14% 86%, #000d 89%, #0008 92%, #0002 95%, #0000 98%);
-  --fade-y: linear-gradient(#0000 6%, #0002 9.5%, #0008 13%, #000d 16.5%, #000 20% 80%, #000d 83.5%, #0008 87%, #0002 90.5%, #0000 94%);
-  -webkit-mask: var(--fade-x), var(--fade-y);
-  -webkit-mask-composite: source-in;
-  mask: var(--fade-x), var(--fade-y);
-  mask-composite: intersect;
-}
-.fly-text { position: relative; z-index: 2; text-align: center; padding-inline: 24px; pointer-events: none; }
-.fly-text h2 {
-  font-size: clamp(2rem, 1rem + 4vw, 4.5rem);
-  max-width: 16ch;
-  margin-inline: auto;
-  text-shadow: 0 2px 28px oklch(var(--deep-lch) / .9);
-}
-.fly-text .caption { color: var(--accent-night); }
-.fly-end {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 10%;
-  z-index: 2;
-  margin: 0;
-  text-align: center;
-  font: 600 clamp(1.3rem, 1rem + 1.5vw, 2.2rem)/1.3 "Reem Kufi", sans-serif;
-  word-spacing: .12em;
-  text-shadow: 0 2px 24px oklch(var(--deep-lch) / .9);
-}
-[dir="rtl"] .fly-end, [dir="rtl"] .fly-text h2 { word-spacing: .3em; }
 
 /* ---------- The road home: a red thread to the place you pick ---------- */
 .road-sec { background: var(--bone); }
@@ -451,7 +410,7 @@
 .road-on .stop.l::before { left: auto; right: -16px; margin: -6px -6px 0 0; }
 .road-on .stop.passed::before { background: var(--red); border-color: var(--red); }
 .road-pic { overflow: hidden; background: var(--ink); }
-.road-pic img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.road-pic img { width: 100%; aspect-ratio: 11 / 5; object-fit: cover; }
 .road-line { margin: 0; padding: 14px 16px; font-size: 1.0625rem; color: var(--ink); }
 .road-view.reveal img { animation: road-in .9s var(--settle); }
 [dir="rtl"] .road-view.reveal img { animation-name: road-in-rtl; }
@@ -463,7 +422,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .curtain { display: none; }
   .js .flood { clip-path: none; }
   .card, .card[aria-pressed="true"] { transform: none; }
   .card-back { transform: none; opacity: 0; }

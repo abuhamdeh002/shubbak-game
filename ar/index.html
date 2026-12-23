@@ -9,10 +9,10 @@
 <link rel="icon" href="../assets/icon.png?v=2" type="image/png">
 <link rel="alternate" hreflang="en" href="../">
 <link rel="alternate" hreflang="ar" href="./">
-<link rel="preload" href="../fonts/ReemKufi.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="../fonts/ReadexPro.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../site.css?v=04e235ee">
-<link rel="stylesheet" href="../motion.css?v=04e235ee">
+<link rel="preload" href="../fonts/ReemKufi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/ReadexPro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=5a09d1a2">
+<link rel="stylesheet" href="../motion.css?v=5a09d1a2">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar">
 <meta property="og:title" content="شبّاك · SHUBBAK">
@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="شبّاك · SHUBBAK">
 <meta name="twitter:description" content="نوافذ سطح مكتبك هي المرحلة. احمل مفتاح ستّي إلى الدار.">
 <script>if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver"in window)document.documentElement.classList.add("js"),setTimeout(function(){window.__settle||document.documentElement.classList.remove("js")},2500)</script>
-<script src="../motion.js?v=04e235ee" defer></script>
+<script src="../motion.js?v=5a09d1a2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">انتقل إلى المحتوى</a>
@@ -54,12 +54,20 @@
 
 <main id="main">
 
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero-bg" aria-hidden="true">
-    <img src="../assets/hero.jpg?v=4b12abeb" alt="" width="798" height="280">
+<section class="hero scene" id="top" aria-labelledby="hero-title">
+  <div class="scene-stage">
+  <!-- a still of the closed window; motion.js lays the film and the live city over it (relight/room.js, relight/jaffa.js) -->
+  <div class="scene-view" aria-hidden="true">
+    <picture>
+      <source media="(max-aspect-ratio: 17/20)" srcset="../relight/media/home-tall.webp?v=decc6d1c">
+      <img src="../relight/media/home.webp?v=133a6227" alt="" width="1600" height="900" fetchpriority="high">
+    </picture>
   </div>
   <div class="wrap">
-    <h1 id="hero-title" class="hero-in" style="--i:0"><img src="../assets/logo.webp?v=9fd6f5b1" alt="شبّاك · SHUBBAK" width="767" height="960" fetchpriority="high"></h1>
+    <div class="hero-top">
+      <h1 id="hero-title" class="hero-in" style="--i:0"><img src="../assets/logo.webp?v=9fd6f5b1" alt="شبّاك · SHUBBAK" width="767" height="960"></h1>
+      <video class="hero-play hero-in" style="--i:1" src="../assets/loop.mp4?v=c452ded5" poster="../assets/loop.webp?v=4a7dab42" width="640" height="272" muted loop playsinline preload="none" role="img" aria-label="من اللعبة: يسحب اللاعب نافذة صغيرة تحت الصبيّ، فيصعد عليها ويصل إلى الباب."></video>
+    </div>
     <p class="tagline hero-in" style="--i:1">كلّ شبّاك دربٌ إلى الدار</p>
     <p class="tagline-ar hero-in" style="--i:2" lang="en" dir="ltr">every window is a way home.</p>
     <p class="lede hero-in" style="--i:3">لعبة ألغاز تُلعب على نوافذ سطح مكتبك الحقيقية. اسحب النوافذ تحت صبيٍّ فلسطينيّ لتبني له طريقه إلى الدار، وهو يحمل مفتاح جدّته.</p>
@@ -68,42 +76,22 @@
       <a class="btn" href="https://store.steampowered.com/search/?term=shubbak">جرّب النسخة المجّانية</a>
     </div>
     <p class="meta hero-in" style="--i:5">حواسيب ويندوز · <bdi translate="no">$4.99</bdi> · العربية والإنجليزية · ١٠٤ ألغاز في ١٤ فصلًا</p>
-    <p class="scroll-cue hero-in" style="--i:6" aria-hidden="true">مرّر لتمشي الطريق</p>
+    <p class="scroll-cue hero-in" style="--i:6" aria-hidden="true">مرّر لتفتح الشبّاك</p>
+  </div>
+  <p class="hero-end">أنهِ اللعبة، فتكون إحدى هذه النوافذ لك.</p>
   </div>
 </section>
 <div class="stitches sew settle" aria-hidden="true"></div>
-
-<section id="fly" class="fly" aria-labelledby="fly-title">
-  <div class="fly-track">
-    <div class="fly-stage">
-      <div class="fly-world" aria-hidden="true">
-          <div class="fly-win" style="--x:-24;--y:-14;--z:400"><img src="../assets/01_shubbak.jpg?v=15632965" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:22;--y:10;--z:1000"><img src="../assets/02_dawn.jpg?v=8f7600b3" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:-20;--y:14;--z:1600"><img src="../assets/03_key.jpg?v=bf8b3a4c" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:24;--y:-12;--z:2200"><img src="../assets/04_sumud.jpg?v=bfb21e33" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:-22;--y:-8;--z:2800"><img src="../assets/05_gaza.jpg?v=cc93f180" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:20;--y:14;--z:3400"><img src="../assets/06_haifa.jpg?v=bf56a38e" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:-18;--y:10;--z:4000"><img src="../assets/07_bethlehem.jpg?v=b934bbba" alt="" width="1600" height="900" loading="lazy"></div>
-          <div class="fly-win" style="--x:22;--y:-14;--z:4600"><img src="../assets/08_lydd.jpg?v=34731b0d" alt="" width="1600" height="900" loading="lazy"></div>
-      </div>
-      <div class="fly-text">
-        <p class="caption">مرّر لتطير عبرها</p>
-        <h2 id="fly-title">طريقه يمرّ عبر نوافذك.</h2>
-      </div>
-      <p class="fly-end">١٠٤ ألغاز. ١٤ فصلًا. طريق واحد إلى الدار.</p>
-    </div>
-  </div>
-</section>
 
 <section id="lens" class="lens-sec" aria-labelledby="lens-title">
   <div class="wrap">
     <div class="section-head settle">
       <p class="caption">انظر من نافذة</p>
-      <h2 id="lens-title">الماضي ما زال هناك.</h2>
+      <h2 id="lens-title">شاهِد الشارع كما كان.</h2>
       <p>مرّر المؤشّر فوق شارع اليوم لتراه كما كان. على الهاتف، اسحب إصبعك فوقه. أو اختر زمنًا من الأسفل.</p>
     </div>
     <div class="lens window settle">
-      <div class="window-bar"><span>30 · المفتاح</span><span class="tag tag-now lens-time">اليوم</span></div>
+      <div class="window-bar"><span>٣٠ · المفتاح</span><span class="tag tag-now lens-time">اليوم</span></div>
       <div class="stitches" aria-hidden="true"></div>
       <div class="lens-stage" data-past="../assets/lens_past.webp?v=e8f81feb" data-night="../assets/lens_night.webp?v=268f4899">
         <img src="../assets/lens_now.webp?v=317f9f50" alt="المرحلة ٣٠، المفتاح، اليوم: شارع رمادي من بيوت مهدّمة، وقبّة الصخرة إلى اليمين." width="1110" height="388" loading="lazy">
@@ -135,7 +123,7 @@
       <li class="chapter active">
         <div class="chapter-text">
           <span class="chapter-num" aria-hidden="true">٠١</span>
-          <h3>نوافذك هي عالمه.</h3>
+          <h3>اسحب نافذة، تصنع طريقًا.</h3>
           <p>اسحب نافذة تحته فتصير أرضًا. صغّرها لتصير حافّة، كدّسها لتصير درجًا، أغلقها ليسقط.</p>
         </div>
         <img class="chapter-still" src="../assets/film/030.webp?v=c5d1ecca" alt="من اللعبة: الصبيّ يمشي فوق صفّ من النوافذ المفتوحة، ونافذة سلّم صغيرة تُسحب تحته." width="1024" height="416" loading="lazy">
@@ -174,9 +162,9 @@
   <div class="wrap">
     <div class="section-head settle">
       <p class="caption">جرّبها</p>
-      <h2 id="try-title">اسحب النوافذ.</h2>
-      <p id="try-how">هذه نوافذ حقيقية من المرحلة ٢٠. اسحب واحدة، أو اضغط عليها لترفعها إلى الأعلى. بلوحة المفاتيح: انتقل إلى نافذة بزرّ Tab واستعمل الأسهم (مع Shift لخطوة أكبر).</p>
-      <p id="try-play">والآن خُذه إلى الدار. اسحب النوافذ تحته لتبني طريقه إلى الباب المكتوب عليه «المفتاح». اضغط على المكتب، ثمّ امشِ بالأسهم ← → أو A D، واقفز بالمسافة. على الهاتف، اضغط مطوّلًا على الأزرار تحت المكتب.</p>
+      <h2 id="try-title">أوصِله إلى الدار.</h2>
+      <p id="try-how">اسحب نافذة تحته. أوصِله إلى الباب.</p>
+      <p id="try-play" class="keys">اضغط على المكتب، ثمّ امشِ بمفتاحَي A وD واقفز بمفتاح المسافة. أو انتقل إلى نافذة بزرّ Tab وحرّكها بالأسهم.</p>
     </div>
     <div class="desk settle" data-play data-door="المفتاح" data-left="امشِ يسارًا" data-right="امشِ يمينًا" data-jump="اقفز" tabindex="0" role="group" aria-label="المكتب: خُذ الولد إلى الباب" aria-describedby="try-play">
       <div class="dwin dwin-now" tabindex="0" role="group" data-close="أغلق نافذة اليوم" aria-roledescription="نافذة قابلة للسحب" aria-label="نافذة اليوم «الفجر»: شارع من البيوت القديمة وأشجار الزيتون." aria-describedby="try-how">
@@ -270,11 +258,11 @@
     <div class="voice settle">
       <p class="caption">الصوت</p>
       <h2 id="voice-title">لا آلات. أصوات فقط.</h2>
-      <p>الموسيقى الوحيدة في «شبّاك» صوت امرأة بلا كلمات، على المقامات، ومن خلفها أصوات نساء بعيدة. وحين يصل إلى باب، تغنّي ثلاث نغمات صاعدة إلى الدار.</p>
-      <audio controls preload="none" src="../assets/voice.wav?v=919514e2" aria-describedby="voice-note">
-        متصفّحك لا يشغّل هذا المقطع. <a href="../assets/voice.wav?v=919514e2">نزّل المقطع (٢٤ ثانية، ‎1&nbsp;MB)</a>.
+      <p>الموسيقى الوحيدة في «شبّاك» جوقة واحدة بلا كلمات، مُبطّأة ومُنعَّمة، تعلو منها همهمة امرأة. وحين يصل إلى باب، ترتفع الأصوات للقائه.</p>
+      <audio controls preload="none" data-wave="11133456645435564565456654434674466545675787454766766665543111111557566365542111" src="../assets/voice.m4a?v=e4fe5845" aria-describedby="voice-note">
+        متصفّحك لا يشغّل هذا المقطع. <a href="../assets/voice.m4a?v=e4fe5845">نزّل المقطع (٢٤ ثانية، ‎240&nbsp;KB)</a>.
       </audio>
-      <p class="note" id="voice-note">مقطع من ٢٤ ثانية من الفصل الأوّل. غناء بلا كلمات. لا يعمل إلا حين تضغط تشغيل.</p>
+      <p class="note" id="voice-note">تجربة مبكّرة للفصل الأوّل، مدّتها ٢٤ ثانية، من قبل الجوقة. غناء بلا كلمات. لا يعمل إلا حين تضغط تشغيل.</p>
     </div>
   </div>
 </section>
@@ -291,8 +279,8 @@
       <li><strong><a href="#languages">١٦٠ لغة</a></strong><span>العربية والإنجليزية بقلم المطوّر، والباقي ترجمة آلية، بواجهة من اليمين إلى اليسار وخطوط عربية أوّلًا.</span></li>
       <li><strong>خيارات الراحة</strong><span>تقليل الحركة، حجم نصّ حتى ١٢٥٪، تفاصيل أقلّ، ولوحة مفاتيح لكلّ نافذة، ودعم جزئي ليد التحكّم.</span></li>
       <li><strong>مساعدة هادئة</strong><span>إن علقت مدّة، يظهر تلميح بهدوء. ويمكن إعادة أيّ فصل.</span></li>
-      <li><strong>الخصوصية</strong><span>تقرأ اللعبة مواضع النوافذ فقط، لا عناوينها ولا محتواها ولا صورتها. وفي المراحل التي تستخدم نوافذك تلاحظ أيضًا مفاتيح حركته (الأسهم وA وD وW والمسافة) حين تكون نافذة أخرى في الأمام، ولا مفتاحًا غيرها. ولا تتّصل اللعبة بالإنترنت من تلقاء نفسها؛ وعلى ستيم، يحفظ ستيم إنهاءك للعبة ويُظهر لأصدقائك الفصل الذي وصلت إليه. ويمكن إيقاف الأمرين من الإعدادات.</span></li>
       <li><strong>نسخة مجّانية</strong><span>الفصول الأوّل إلى الثالث: أوّل ١٧ لغزًا، مرورًا بعكّا ويافا وصولًا إلى بيت لحم.</span></li>
+      <li><strong>الخصوصية</strong><span>تقرأ اللعبة مواضع النوافذ فقط، لا عناوينها ولا محتواها ولا صورتها. وفي المراحل التي تستخدم نوافذك تلاحظ أيضًا مفاتيح حركته (الأسهم وA وD وW والمسافة) حين تكون نافذة أخرى في الأمام، ولا مفتاحًا غيرها. ولا تتّصل اللعبة بالإنترنت من تلقاء نفسها؛ وعلى ستيم، يحفظ ستيم إنهاءك للعبة ويُظهر لأصدقائك الفصل الذي وصلت إليه. ويمكن إيقاف الأمرين من الإعدادات.</span></li>
     </ul>
   </div>
 </section>
@@ -336,6 +324,25 @@
       </div>
     </div>
     <p class="relight-go settle"><a class="btn" href="../relight/">إلى المدينة</a></p>
+  </div>
+</section>
+
+<section class="scene last" aria-labelledby="last-title">
+  <div class="scene-stage">
+    <div class="scene-view" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 17/20)" srcset="../relight/media/home-open-tall.webp?v=bad1e0d4">
+        <img src="../relight/media/home-open-ar.webp?v=f03ffeed" alt="" width="1600" height="900" loading="lazy">
+      </picture>
+    </div>
+    <div class="wrap">
+      <h2 id="last-title">خُذ المفتاح.</h2>
+      <p class="lede">كلّ شبّاك دربٌ إلى الدار.</p>
+      <div class="cta">
+      <a class="btn btn-primary" href="https://store.steampowered.com/search/?term=shubbak">أضِفها إلى قائمة رغباتك على ستيم</a>
+      <a class="btn" href="https://store.steampowered.com/search/?term=shubbak">جرّب النسخة المجّانية</a>
+    </div>
+    </div>
   </div>
 </section>
 
