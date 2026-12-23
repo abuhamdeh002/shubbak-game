@@ -3,12 +3,12 @@
 // with its true glow on the stone around it. The sky, the sea and its reflections are computed for every frame.
 // Each window owns one stitch of the game's 14 tatreez motifs (788 stitches), laid as light on the water.
 //
-// jaffa(canvas, { media, motifs }) resolves to a scene: { slots, stitch(n), light(n, amount), draw(view, seconds), pace(ms) }
+// jaffa(canvas, { media, motifs, moon }) resolves to a scene: { slots, stitch(n), light(n, amount), draw(view, seconds), pace(ms) }
 // The picture is 1600 x 900 units; the water line is at 600.
 "use strict";
 const JAFFA = { W: 1600, H: 900, SEA: 600, V: (document.currentScript.src.match(/\?.*/) || [""])[0] };   // V: the published version, passed on to the media
 
-async function jaffa(canvas, { media, motifs }) {
+async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how far across the picture it hangs
   const { W, SEA, V } = JAFFA;
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
   if (!gl) throw new Error("WebGL 2 is not available");
@@ -98,7 +98,7 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.; a *= .5; } return s; }
 
-const vec2 MOON = vec2(1330., 118.); const float MR = 25.;
+const vec2 MOON = vec2(${moon}., 118.); const float MR = 25.;
 vec3 sky(vec2 p, bool full) {
   float up = clamp((SEA - p.y) / 600., 0., 1.4);
   vec3 c = mix(vec3(.030, .050, .112), vec3(.0060, .0100, .034), pow(up, .62));

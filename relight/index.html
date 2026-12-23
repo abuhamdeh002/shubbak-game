@@ -12,6 +12,8 @@
 <meta name="twitter:title" content="Relight Jaffa · SHUBBAK · شبّاك">
 <meta name="twitter:description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
 <link rel="icon" href="../assets/icon.png?v=2" type="image/png">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="ar" href="../ar/relight/">
 <link rel="canonical" href="https://abuhamdeh002.github.io/shubbak-game/relight/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en">
@@ -20,88 +22,7 @@
 <meta property="og:description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
 <meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg?v=040fe443">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-/* Fits the SHUBBAK site: same tokens as site/site.css. Upload this folder as site/relight/. */
-@font-face { font-family: "Readex Pro"; src: url("../fonts/ReadexPro.woff2") format("woff2"); font-weight: 160 700; font-display: swap; }
-@font-face { font-family: "Reem Kufi"; src: url("../fonts/ReemKufi.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-:root { --ink-lch: .2324 .031 278; --shade-lch: .1761 .0397 273; --bone-lch: .9418 .0201 86;
-  --ink: oklch(var(--ink-lch)); --bone: oklch(var(--bone-lch)); --red: oklch(.6404 .2059 32); --accent-night: oklch(.7564 .1475 32);
-  --night:#161C35; --lamp:#F6A04D; --line: oklch(var(--bone-lch) / .35);
-  --bone-soft: oklch(var(--bone-lch) / .78); --r:3px; color-scheme: dark; }
-/* finish numbers are IDs: a slashed zero never reads as O */
-.count b, .tip b, input, #found { font-variant-numeric: slashed-zero; }
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--night); color: var(--bone); font-family: "Readex Pro", system-ui, sans-serif; font-variant-numeric: slashed-zero; }
-/* The canvas paints the city live (jaffa.js). Without WebGL the still picture under it shows instead. */
-canvas, video, #still { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-#still { object-fit: cover; object-position: 50% 100%; }
-canvas { touch-action: none; cursor: grab; }
-canvas[hidden] { display: none; }
-canvas:active { cursor: grabbing; }
-/* a soft shade on the left keeps the text readable */
-body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: linear-gradient(100deg, oklch(var(--shade-lch) / .62) 0, oklch(var(--shade-lch) / .57) 8rem, oklch(var(--shade-lch) / .46) 16rem,
-    oklch(var(--shade-lch) / .35) 24rem, oklch(var(--shade-lch) / .3) 32rem, oklch(var(--shade-lch) / .25) 36rem,
-    oklch(var(--shade-lch) / .15) 40rem, oklch(var(--shade-lch) / .05) 44rem, transparent 48rem); }
-main { position: relative; z-index: 1; max-width: 34rem; padding: 2rem 1.5rem; text-shadow: 0 0 .5rem oklch(var(--shade-lch)), 0 0 .25rem oklch(var(--shade-lch)); }
-main button { text-shadow: none; }
-h1 { font-family: "Reem Kufi", "Readex Pro", sans-serif; font-weight: 500; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0 0 .25rem; letter-spacing: .02em; }
-.ar { font-family: "Readex Pro", sans-serif; direction: rtl; }
-p { margin: .35rem 0; line-height: 1.5; color: var(--bone-soft); }
-.count { color: var(--bone); font-size: 1.15rem; }
-.count b { color: var(--lamp); font-weight: 600; }
-form { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
-label { width: 100%; font-size: .9rem; color: var(--bone-soft); }
-input { width: 9rem; min-height: 44px; padding: .55rem .7rem; border-radius: var(--r); border: 1px solid oklch(var(--bone-lch) / .35);
-  background: oklch(var(--ink-lch) / .85); color: var(--bone); font: inherit; }
-button { min-height: 44px; padding: .55rem .9rem; border-radius: var(--r); border: 0; background: var(--red); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
-  transition: transform .22s cubic-bezier(.34,1.56,.64,1), background-color .16s cubic-bezier(.33,1,.68,1); }
-/* press: squash at once, spring back on release */
-button:active { transform: scale(.96, .92); transition-duration: .06s; }
-/* a wrong number shakes once and turns red; a found window pops */
-input.bad { border-color: var(--red); animation: shake .3s cubic-bezier(.36,.07,.19,.97); }
-@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-#found.ok { animation: pop .26s cubic-bezier(.34,1.56,.64,1); }
-#found.ok::before { content: "\2726  "; color: var(--lamp); }
-@keyframes pop { from { transform: scale(.96); opacity: .4; } }
-button.quiet { background: oklch(var(--shade-lch) / .78); color: var(--bone); border: 1px solid oklch(var(--bone-lch) / .35); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-night); outline-offset: 2px; }
-#found { min-height: 1.5em; color: var(--bone); }
-a { color: var(--accent-night); }
-.hint { font-size: .85rem; }
-/* the number of a window you tap, pinned beside it */
-.tip { position: fixed; z-index: 1; margin: 0; padding: .3rem .55rem; border-radius: var(--r); pointer-events: none; white-space: nowrap;
-  background: oklch(var(--shade-lch) / .88); border: 1px solid var(--line); color: var(--bone); font-size: .9rem; transform: translate(-50%, calc(-100% - 14px)); }
-.tip b { color: var(--lamp); font-weight: 600; }
-/* a ring round your window (red) and round the one you tapped */
-.ring { position: fixed; z-index: 1; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1.5px solid var(--bone); border-radius: 50%; pointer-events: none; }
-#mine { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid var(--red); animation: beat 1.8s ease-in-out infinite; }
-@keyframes beat { 50% { transform: scale(1.16); opacity: .65; } }
-.zoom { position: fixed; right: 1rem; bottom: 4.25rem; z-index: 1; display: flex; gap: .35rem; }
-.zoom button { min-width: 44px; padding: .4rem .6rem; }
-.back { position: fixed; right: 1rem; bottom: 1rem; z-index: 1; font-size: .875rem; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; border-radius: var(--r); background: oklch(var(--shade-lch) / .78); }
-/* "Through the Shubbak": once per visit, the visitor scrolls Sitti's shutters open. The room is a film with a clear
-   opening, so what stands behind the window is the live city itself. */
-#intro { position: fixed; inset: 0; z-index: 3; transition: opacity 1.2s ease; touch-action: none; }
-#intro.gone { opacity: 0; pointer-events: none; }
-#intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-#intro canvas { cursor: default; }
-main, .zoom, .back, body::after { transition: opacity 1s ease; }
-body.film :is(main, .zoom, .back) { visibility: hidden; opacity: 0; }
-body.film::after { opacity: 0; }
-#skip { position: absolute; right: 1rem; bottom: 1rem; z-index: 1; }
-#go { position: absolute; left: 50%; bottom: 1.4rem; z-index: 1; margin: 0; white-space: nowrap; transform: translateX(-50%); color: var(--bone);
-  text-shadow: 0 1px 6px oklch(var(--shade-lch)); transition: opacity .6s; animation: nudge 1.6s ease-in-out infinite; }
-#go.done { opacity: 0; }
-@keyframes nudge { 50% { transform: translate(-50%, 5px); } }
-#trip { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--lamp); }
-/* upright screens: the words sit in the sky, so the shade falls from above and the city stays clear */
-@media (max-aspect-ratio: 4/5) {
-  body::after { background: linear-gradient(180deg, oklch(var(--shade-lch) / .5) 0, oklch(var(--shade-lch) / .46) 40%, oklch(var(--shade-lch) / .3) 54%, oklch(var(--shade-lch) / .1) 64%, transparent 72%); }
-}
-@media (max-width: 520px) { .hint { display: none; } #go { bottom: 5rem; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-</style>
+<link rel="stylesheet" href="relight.css?v=7df8ac4a">
 </head>
 <body>
 <img id="still" src="media/jaffa-dark.webp?v=e1a8a47a" alt="" width="1920" height="1080">
@@ -129,7 +50,7 @@ body.film::after { opacity: 0; }
   <button type="button" class="quiet" id="zout" aria-label="Zoom out">&minus;</button>
   <button type="button" class="quiet" id="zreset">Reset view</button>
 </div>
-<a class="back" href="../">SHUBBAK · شبّاك</a>
+<nav class="back"><a id="lang" href="../ar/relight/" hreflang="ar" lang="ar">العربية</a><a href="../">SHUBBAK · <span lang="ar">شبّاك</span></a></nav>
 <div id="intro" hidden>
   <img id="closed" src="media/room-closed.webp?v=2cf54c19" alt="Sitti's window at night: closed blue shutters, an oil lamp, basil in a tin, a tatreez cloth and the key of the house" width="1600" height="900">
   <canvas id="room" aria-hidden="true"></canvas>
@@ -137,198 +58,8 @@ body.film::after { opacity: 0; }
   <div id="trip"></div>
   <button type="button" class="quiet" id="skip">Skip</button>
 </div>
-<script src="jaffa.js?v=e4df6e34"></script>
-<script src="room.js?v=e4df6e34"></script>
-<script>
-"use strict";
-// ---- settings ----------------------------------------------------------------------------------------
-// The counter Worker's address (worker/relight-counter). Empty: the page shows the city with no windows lit.
-const COUNTER_URL = "";
-const REFRESH_MS = 5 * 60 * 1000;
-// The city never changes: window N is always media/slots.json's Nth. Do not render a new layout after launch,
-// or every shared link points somewhere else.
-const { W, H, SEA } = JAFFA;
-
-// ---- drawing: jaffa.js paints the picture; here is what is lit, and where we look ---------------------------------------
-const cv = document.getElementById("city"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let city = null, lit = 0, mine = 0, asked = 0, picked = 0, dream = false, view = { k: 1, ox: 0, oy: 0 }, live = [1, 0, 0, 1, 0, 0];
-const zoom = { z: 1, x: 0, y: 0 };   // the visitor's own zoom and pan, in device pixels, on top of the fitted view
-// device pixels per CSS pixel: capped, so a 4K screen does not paint 8 million pixels of sea every frame
-let quality = 1;
-const dpr = () => quality * Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.7e6 / (innerWidth * innerHeight)));
-function fit() {
-  const d = dpr(); cv.width = innerWidth * d; cv.height = innerHeight * d;
-  // on a phone the city stands low and wide, and the night goes on up behind the words
-  const k = innerWidth / innerHeight < .8 ? Math.max(innerWidth / 760, innerHeight / 1900) : Math.max(innerWidth / W, innerHeight / H); view = { k: k * d, ox: (innerWidth - W * k) / 2 * d, oy: (innerHeight - H * k) * d };
-  clampPan();
-}
-// the zoomed picture always covers the screen
-function clampPan() {
-  zoom.x = Math.min(0, Math.max(cv.width * (1 - zoom.z), zoom.x)); zoom.y = Math.min(0, Math.max(cv.height * (1 - zoom.z), zoom.y));
-}
-let shown = 0, last = 0, level = [];   // windows light one by one when the page opens, and as new finishes come in
-function pin(id, n) {
-  const el = document.getElementById(id); el.hidden = !n; if (!n) return;
-  const [x, y, w, h] = city.slots[(n - 1) % city.slots.length], d = dpr();
-  el.style.left = (live[0] * (x + w / 2) + live[4]) / d + "px"; el.style.top = (live[3] * (y + h / 2) + live[5]) / d + "px";
-}
-function draw(t) {
-  if (!city) return;
-  if (!calm && !city.due(t)) return requestAnimationFrame(draw);
-  const q = calm ? 1 : city.pace(t);
-  if (q !== quality) { zoom.x *= q / quality; zoom.y *= q / quality; quality = q; fit(); }
-  const k = view.k * zoom.z, N = city.slots.length, dt = Math.min(.1, (t - last) / 1000), goal = dream ? Math.max(lit, N) : lit; last = t;
-  live = [k, 0, 0, k, view.ox * zoom.z + zoom.x, view.oy * zoom.z + zoom.y];
-  if (calm) shown = goal;
-  else if (!filmOn) shown += Math.max(-540 * dt, Math.min(goal - shown, Math.max(7, goal / 4) * dt));   // windows wait for the film to end
-  for (let i = 0; i < N; i++) {   // once every window is lit, the city fills again: a second light in the same rooms
-    const want = (i < Math.floor(shown) ? 1 : 0) + (i + N < Math.floor(shown) ? .6 : 0);
-    if (level[i] !== want) { level[i] = calm ? want : level[i] < want ? Math.min(want, level[i] + dt * 1.6) : Math.max(want, level[i] - dt * 3); city.light(i + 1, level[i]); }
-  }
-  city.draw({ k, x: live[4], y: live[5] }, calm ? 3 : t / 1000);
-  pin("mine", mine); pin("tap", picked); if (picked) pin("pick", picked);
-  if (!calm) requestAnimationFrame(draw);
-}
-const fmt = (n) => n.toLocaleString("en-US");
-// ---- zoom, pan, and tap a window to see its number --------------------------------------------------------
-const redraw = () => { if (calm) draw(0); };
-function zoomAt(f, mx, my) {   // mx, my: the device pixel that stays put
-  const z = Math.min(5, Math.max(1, zoom.z * f)), r = z / zoom.z;
-  zoom.x = mx - (mx - zoom.x) * r; zoom.y = my - (my - zoom.y) * r; zoom.z = z; clampPan(); redraw();
-}
-// The nearest window slot to a point on screen, if one is close enough. Its number is its place in the lighting order.
-function pick(X, Y) {
-  if (!city) return;
-  const d = dpr(), a = live[0], wx = (X * d - live[4]) / a, wy = (Y * d - live[5]) / a, tol = Math.max(5, 14 * d / a);
-  let best = -1, bd = tol * tol;
-  if (wy < SEA) city.slots.forEach(([x, y, w, h], i) => { const dx = x + w / 2 - wx, dy = y + h / 2 - wy, q = dx * dx + dy * dy; if (q < bd) { bd = q; best = i; } });
-  picked = best + 1; label(); redraw();
-}
-function label() {
-  const tip = document.getElementById("pick"); tip.hidden = !picked;
-  if (picked) tip.innerHTML = `Window <b>${fmt(picked)}</b> · ${picked <= lit ? "lit" : "still dark"}<br>a stitch in ${city.stitch(picked).motif.name}`;
-}
-const ptrs = new Map(); let moved = 0;
-cv.addEventListener("wheel", (e) => { e.preventDefault(); const d = dpr(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX * d, e.clientY * d); }, { passive: false });
-cv.addEventListener("pointerdown", (e) => { try { cv.setPointerCapture(e.pointerId); } catch (_) { /* drag still works inside the canvas */ } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptrs.size === 1) moved = 0; });
-cv.addEventListener("pointermove", (e) => {
-  const p = ptrs.get(e.pointerId), d = dpr(); if (!p) return;
-  if (ptrs.size === 1) {   // drag: pan
-    zoom.x += (e.clientX - p.x) * d; zoom.y += (e.clientY - p.y) * d; moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
-    p.x = e.clientX; p.y = e.clientY; clampPan(); redraw(); return;
-  }
-  const [a, b] = [...ptrs.values()], before = Math.hypot(a.x - b.x, a.y - b.y);   // two fingers: pinch
-  p.x = e.clientX; p.y = e.clientY; moved = Infinity;
-  const after = Math.hypot(a.x - b.x, a.y - b.y); if (before > 0) zoomAt(after / before, (a.x + b.x) / 2 * d, (a.y + b.y) / 2 * d);
-});
-cv.addEventListener("pointerup", (e) => { if (ptrs.delete(e.pointerId) && !ptrs.size && moved < 6) pick(e.clientX, e.clientY); });
-cv.addEventListener("pointercancel", (e) => { ptrs.delete(e.pointerId); moved = Infinity; });
-const mid = () => [cv.width / 2, cv.height / 2];
-document.getElementById("zin").addEventListener("click", () => zoomAt(1.6, ...mid()));
-document.getElementById("zout").addEventListener("click", () => zoomAt(1 / 1.6, ...mid()));
-document.getElementById("zreset").addEventListener("click", () => { zoom.z = 1; zoom.x = zoom.y = 0; redraw(); });
-function showCount() {
-  document.getElementById("count").innerHTML = lit
-    ? `<b>${fmt(lit)}</b> ${lit === 1 ? "window is" : "windows are"} lit. <span class="ar" lang="ar">${lit.toLocaleString("ar-EG")} شبّاك مضاء.</span>`
-    : "No windows lit yet. The first one is waiting.";
-}
-function find(n) {
-  const out = document.getElementById("found"), share = document.getElementById("share");
-  asked = n; mine = 0; share.hidden = true; history.replaceState(null, "", location.pathname + location.search);
-  if (!Number.isInteger(n) || n < 1) { out.textContent = "Type the number the game gave you."; asked = 0; }
-  // Only real finishes have a window: a number past the count belongs to no one yet.
-  else if (n > lit) out.textContent = lit
-    ? `No one has that number yet. Only ${fmt(lit)} ${lit === 1 ? "window is" : "windows are"} lit, so try a number from 1 to ${fmt(lit)}.`
-    : "No windows are lit yet. The first one is waiting.";
-  else { mine = n; history.replaceState(null, "", "#w=" + n); share.hidden = false; out.textContent = `Window ${fmt(n)} is lit, circled in red.`; }
-  if (calm) draw(0);
-}
-// Forgiving input: "4,504", "4 504", "#4504" and Arabic-Indic digits all mean 4504.
-const toN = (v) => {
-  const d = String(v).replace(/[\u0660-\u0669]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, (c) => c.charCodeAt(0) - 0x6F0)
-    .replace(/[\s,.'’#\u066C]/g, "");
-  return /^\d{1,12}$/.test(d) ? Number(d) : NaN;
-};
-document.getElementById("find").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const box = document.getElementById("n"), out = document.getElementById("found");
-  out.classList.remove("ok"); box.classList.remove("bad"); void out.offsetWidth; // restart the animation
-  find(toN(box.value));
-  (mine ? out : box).classList.add(mine ? "ok" : "bad");
-});
-document.getElementById("share").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(location.href); document.getElementById("found").textContent += " Link copied."; } catch (_) {}
-});
-async function refresh() {
-  if (!COUNTER_URL) return;
-  try { const r = await fetch(COUNTER_URL, { cache: "no-store" }); const d = await r.json();
-    if (Number.isInteger(d.count) && d.count >= lit) { lit = d.count; showCount(); if (asked) find(asked); label(); if (calm) draw(0); }
-  } catch (_) { /* keep the city as it was */ }
-}
-addEventListener("resize", () => { fit(); if (calm) draw(0); });
-// Preview without the Worker, on the maker's own PC only: index.html?preview=4504 lights that many windows.
-// (Never on the live site: a shared link must not show a made-up count.)
-const preview = Number(new URLSearchParams(location.search).get("preview"));
-if (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname) && Number.isInteger(preview) && preview > 0) lit = preview;
-// The film opens the first visit of a session, and the visitor's scroll drives it: forward, back, at their pace.
-// Not for reduced motion, nor for a link to one window. It is fetched whole so every frame can be seeked on any host.
-const intro = document.getElementById("intro"), room = document.getElementById("room"), film = document.createElement("video");
-document.getElementById("dream").addEventListener("click", (e) => {
-  dream = !dream; e.currentTarget.setAttribute("aria-pressed", String(dream));
-  e.currentTarget.textContent = dream ? "Back to tonight" : "See it with every window lit"; redraw();
-});
-let filmOn = !calm && !/w=\d/.test(location.hash) && !sessionStorage.getItem("film");
-const trip = { want: 0, at: 0, end: 0 };   // seconds: where the scroll asks to be, where the eased camera is, where the film hands over
-function endFilm() {
-  if (!filmOn) return;
-  filmOn = false; sessionStorage.setItem("film", "1"); intro.classList.add("gone"); document.body.classList.remove("film");
-  setTimeout(() => { URL.revokeObjectURL(film.src); intro.remove(); }, 1300);
-}
-function travel(dt) {
-  if (!filmOn || !trip.end) return;
-  trip.want = Math.min(trip.end, Math.max(0, trip.want + dt));
-  document.getElementById("go").classList.add("done");
-}
-let lastScrub = 0, paintRoom = null;
-function scrub(now) {
-  if (!filmOn) return;
-  trip.at += (trip.want - trip.at) * (1 - Math.exp(-Math.min(.1, (now - (lastScrub || now)) / 1000) * 8)); lastScrub = now;   // same feel at any frame rate
-  if (!film.seeking && film.readyState > 1) {
-    paintRoom(Math.round(innerWidth * dpr()), Math.round(innerHeight * dpr())); document.getElementById("closed").hidden = true;
-    if (Math.abs(film.currentTime - trip.at) > 1 / 48) film.currentTime = trip.at;
-  }
-  document.getElementById("trip").style.width = (trip.end ? trip.at / trip.end * 100 : 0) + "%";
-  if (trip.end && trip.at > trip.end - .05) endFilm(); else requestAnimationFrame(scrub);
-}
-if (filmOn) {
-  intro.hidden = false; document.body.classList.add("film");
-  film.muted = film.playsInline = true; film.preload = "auto";
-  fetch("media/room.mp4?v=41f143bc" + JAFFA.V).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-    .then((b) => { film.src = URL.createObjectURL(b); film.addEventListener("loadeddata", async () => {
-      try { paintRoom = roomPainter(room, film); } catch (e) { console.warn("No opening film:", e.message); return endFilm(); }
-      await film.play().then(() => film.pause(), () => {});   // iPhones show no frame of a film that never played
-      trip.end = film.duration - 1 / 24; requestAnimationFrame(scrub);
-    }, { once: true }); film.load(); })
-    .catch(endFilm);   // no film: straight to the city
-  film.addEventListener("error", endFilm);
-  intro.addEventListener("wheel", (e) => { e.preventDefault(); travel(e.deltaY * (e.deltaMode ? 40 : 1) * .008); }, { passive: false });
-  let ty = null;
-  intro.addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; }, { passive: true });
-  intro.addEventListener("touchmove", (e) => { const y = e.touches[0].clientY; if (ty !== null) travel((ty - y) * .015); ty = y; }, { passive: true });
-  addEventListener("keydown", (e) => {
-    if (!filmOn) return;
-    if (e.key === "Escape") endFilm();
-    else if (["ArrowDown", "PageDown", " "].includes(e.key) && e.target === document.body) { e.preventDefault(); travel(1.5); }
-    else if (["ArrowUp", "PageUp"].includes(e.key) && e.target === document.body) { e.preventDefault(); travel(-1.5); }
-  });
-  document.getElementById("skip").addEventListener("click", endFilm);
-} else intro.remove();
-fit(); showCount();
-jaffa(cv, { media: "media/", motifs: "../assets/tatreez.json" }).then((c) => {
-  city = c; level = new Array(c.slots.length).fill(0); document.getElementById("dream").hidden = false; requestAnimationFrame(draw);
-}).catch((e) => { console.warn("Live city off, still picture on:", e.message); cv.hidden = true; });
-const w = Number((location.hash.match(/w=(\d+)/) || [])[1]); if (w) { document.getElementById("n").value = w; find(w); }
-refresh(); setInterval(refresh, REFRESH_MS);
-</script>
+<script src="jaffa.js?v=7df8ac4a"></script>
+<script src="room.js?v=7df8ac4a"></script>
+<script src="relight.js?v=7df8ac4a"></script>
 </body>
 </html>

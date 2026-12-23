@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نُضيء يافا من جديد · شبّاك</title>
+<meta name="description" content="يافا ليلًا، معتمة. كلّ من يُنهي «شبّاك» يُضيء نافذة واحدة.">
+<meta property="og:site_name" content="SHUBBAK · شبّاك">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="688">
+<meta property="og:image:alt" content="SHUBBAK · شبّاك key art">
+<meta name="twitter:title" content="نُضيء يافا من جديد · شبّاك">
+<meta name="twitter:description" content="يافا ليلًا، معتمة. كلّ من يُنهي «شبّاك» يُضيء نافذة واحدة.">
+<link rel="icon" href="../../assets/icon.png?v=2" type="image/png">
+<link rel="alternate" hreflang="ar" href="./">
+<link rel="alternate" hreflang="en" href="../../relight/">
+<link rel="canonical" href="https://abuhamdeh002.github.io/shubbak-game/ar/relight/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar">
+<meta property="og:url" content="https://abuhamdeh002.github.io/shubbak-game/ar/relight/">
+<meta property="og:title" content="نُضيء يافا من جديد · شبّاك">
+<meta property="og:description" content="يافا ليلًا، معتمة. كلّ من يُنهي «شبّاك» يُضيء نافذة واحدة.">
+<meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg?v=040fe443">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../relight/relight.css?v=7df8ac4a">
+</head>
+<body>
+<img id="still" src="../../relight/media/jaffa-dark-ar.webp?v=09dd0eee" alt="" width="1920" height="1080">
+<canvas id="city" aria-hidden="true"></canvas>
+<main>
+  <h1>نُضيء يافا من جديد</h1>
+  <p>المدينة معتمة. كلّما فتح أحدٌ، أينما كان، آخر نافذة في «شبّاك»، أُضيئت هنا نافذة وبقيت مضاءة.</p>
+  <p class="count" id="count" aria-live="polite">لا نوافذ مضاءة بعد.</p>
+  <form id="find">
+    <label for="n">رقمك عند النهاية هو نافذتك. تجده في شارة الختام.</label>
+    <input id="n" name="n" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلًا ٢٠٤">
+    <button type="submit">أين نافذتي؟</button>
+    <button type="button" class="quiet" id="share" hidden>انسخ الرابط</button>
+  </form>
+  <p id="found" aria-live="polite"></p>
+  <p>كلّ نافذة غرزةٌ على الماء أيضًا. حين تُضاء النوافذ الـ٧٨٨ كلّها، يحمل البحر زخارف التطريز الأربع عشرة في اللعبة.</p>
+  <p><button type="button" class="quiet" id="dream" aria-pressed="false" hidden>شاهدها وكلّ نوافذها مضاءة</button></p>
+  <p class="hint">مرّر العجلة أو باعد إصبعيك للتكبير، واسحب لتتجوّل، وانقر أيّ نافذة لترى رقمها.</p>
+</main>
+<span class="ring" id="mine" hidden></span><span class="ring" id="tap" hidden></span>
+<p class="tip" id="pick" aria-live="polite" hidden></p>
+<div class="zoom">
+  <button type="button" class="quiet" id="zin" aria-label="تكبير">+</button>
+  <button type="button" class="quiet" id="zout" aria-label="تصغير">&minus;</button>
+  <button type="button" class="quiet" id="zreset">العرض الأصلي</button>
+</div>
+<nav class="back"><a id="lang" href="../../relight/" hreflang="en" lang="en">English</a><a href="../">شبّاك · <span lang="en" dir="ltr">SHUBBAK</span></a></nav>
+<div id="intro" hidden>
+  <img id="closed" src="../../relight/media/room-closed.webp?v=2cf54c19" alt="شبّاك ستّي ليلًا: درفتان زرقاوان مغلقتان، وسراج زيت، وحبق في تنكة، وقماشة مطرّزة، ومفتاح الدار" width="1600" height="900">
+  <canvas id="room" aria-hidden="true"></canvas>
+  <p id="go">مرّر لتفتح الشبّاك ↓</p>
+  <div id="trip"></div>
+  <button type="button" class="quiet" id="skip">تخطّي</button>
+</div>
+<script src="../../relight/jaffa.js?v=7df8ac4a"></script>
+<script src="../../relight/room.js?v=7df8ac4a"></script>
+<script src="../../relight/relight.js?v=7df8ac4a"></script>
+</body>
+</html>
