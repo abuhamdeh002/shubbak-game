@@ -4,6 +4,8 @@ const HERE = new URL(".", document.currentScript.src).href;   // this folder, fr
 const rtl = document.documentElement.dir === "rtl";
 // ---- settings ----------------------------------------------------------------------------------------
 // The counter Worker's address (worker/relight-counter). Empty: the page shows the city with no windows lit.
+// The pages' Content-Security-Policy lets the page reach *.workers.dev only: a counter on another domain needs
+// that domain added to connect-src in relight/index.html and ar/relight/index.html.
 const COUNTER_URL = "";
 const REFRESH_MS = 5 * 60 * 1000;
 // The city never changes: window N is always media/slots.json's Nth. Do not render a new layout after launch,
@@ -54,13 +56,15 @@ function draw(t) {
 const fmt = (n) => n.toLocaleString("en-US"), ar = (n) => n.toLocaleString("ar-EG");
 // Arabic counts differently for one, two, a few and many
 const litAr = (n) => ({ one: "<b>نافذة واحدة</b> مضاءة.", two: "<b>نافذتان</b> مضاءتان.", few: `<b>${ar(n)}</b> نوافذ مضاءة.` })[new Intl.PluralRules("ar").select(n)] || `<b>${ar(n)}</b> نافذة مضاءة.`;
+// Text from a file goes into the page as text, never as markup.
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAY = rtl ? {
   none: "لا نوافذ مضاءة بعد. النافذة الأولى تنتظر.",
   lit: litAr,
   ask: "اكتب الرقم الذي أعطتك إيّاه اللعبة.",
   nobody: (n) => `لا أحد يحمل هذا الرقم بعد. جرّب رقمًا من ١ إلى ${ar(n)}.`,
   yours: (n) => `النافذة ${ar(n)} مضاءة، وحولها دائرة حمراء.`,
-  tip: (n, on, motif) => `النافذة <b>${ar(n)}</b> · ${on ? "مضاءة" : "ما زالت معتمة"}<br>غرزة من زخرفة ${motif.name_ar}`,
+  tip: (n, on, motif) => `النافذة <b>${ar(n)}</b> · ${on ? "مضاءة" : "ما زالت معتمة"}<br>غرزة من زخرفة ${esc(motif.name_ar)}`,
   copied: " نُسخ الرابط.",
   tonight: "العودة إلى الليلة", every: "شاهدها وكلّ نوافذها مضاءة",
 } : {
@@ -69,7 +73,7 @@ const SAY = rtl ? {
   ask: "Type the number the game gave you.",
   nobody: (n) => `No one has that number yet. Only ${fmt(n)} ${n === 1 ? "window is" : "windows are"} lit, so try a number from 1 to ${fmt(n)}.`,
   yours: (n) => `Window ${fmt(n)} is lit, circled in red.`,
-  tip: (n, on, motif) => `Window <b>${fmt(n)}</b> · ${on ? "lit" : "still dark"}<br>a stitch in ${motif.name}`,
+  tip: (n, on, motif) => `Window <b>${fmt(n)}</b> · ${on ? "lit" : "still dark"}<br>a stitch in ${esc(motif.name)}`,
   copied: " Link copied.",
   tonight: "Back to tonight", every: "See it with every window lit",
 };
