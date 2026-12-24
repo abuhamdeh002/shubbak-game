@@ -1,6 +1,6 @@
 // The road home. Scrolling (or a hand that pushes the wall) walks him along Sitti's wall: he is only ever seen inside a window.
 // Behind him the past comes back, ahead of him is today; the red thread follows him.
-import { dress } from "./thread.js?v=5f4c50e6";
+import { dress } from "./thread.js?v=fafbb113";
 
 const road = document.querySelector(".road"), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), soft = (k) => k * k * (3 - 2 * k);
 const COLS = 13, WALK = [45, 8, 4.6], RUN = [10, 12, 6.4], IDLE = [0, 10], JUMP = 23, SLOW = 0.85, UNIT = 0.0088;      // cells of his sheet: first, how many, units a step; how far he comes in the street for a step along the wall; one unit of the game in metres of wall

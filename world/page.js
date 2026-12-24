@@ -1,6 +1,6 @@
 // The front page's director. The words, the wall and the still city are plain HTML; this brings them to life, the light things first:
 // at once the shutters and the hand on the window; with the first touch, scroll or quiet moment the game's own world and the live city.
-import { Room, street } from "./home.js?v=5f4c50e6";
+import { Room, street } from "./home.js?v=fafbb113";
 
 const $ = (q, el = document) => el.querySelector(q), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const hero = $(".hero2"), here = new URL(".", import.meta.url).href, root = new URL("..", here).href, rtl = document.documentElement.dir === "rtl", way = rtl ? -1 : 1;
@@ -30,7 +30,7 @@ function live() {
   addEventListener("load", () => setTimeout(() => board.getContext("webgl2", { antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }), 700));
 
   async function wake() {
-    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=5f4c50e6"), import("./stage.js?v=5f4c50e6")]), c = board;
+    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=fafbb113"), import("./stage.js?v=fafbb113")]), c = board;
     c.id = "world"; c.setAttribute("aria-hidden", "true"); pin.append(c);
     world = new World(here, c); await world.load();
     sill = room.place((e) => { if (e === "key") hero.classList.add("has-key"); }); town = street(pin, state, level);
