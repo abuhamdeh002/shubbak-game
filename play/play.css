@@ -1,0 +1,77 @@
+/* The first puzzles, playing in the page. Tokens, type and buttons come from ../site.css. */
+[hidden] { display: none !important; }
+.play { display: grid; grid-template-rows: auto 1fr; height: 100dvh; overflow: hidden; background: var(--deep); color: var(--bone); }
+
+/* the bar: the way back, where he is, the few things to press */
+.play-bar { display: flex; align-items: center; gap: 4px; min-height: 48px; padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); background: var(--ink); }
+.play-bar .brand { padding-inline: 6px; border-radius: var(--r); color: var(--bone); text-decoration: none; }
+.play-at { margin: 0 12px; font-size: .875rem; color: var(--bone-soft); white-space: nowrap; }
+.play-tools { display: flex; gap: 4px; margin-inline-start: auto; }
+.play-lang { margin-inline-start: auto; }
+.tool { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: var(--r); background: none; color: var(--bone); font: 400 .875rem/1.2 "Readex Pro", sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--fast); }
+.tool:hover { background: oklch(var(--red-lch) / .18); }
+.tool:active { background: oklch(var(--red-lch) / .38); }
+.tool[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--red); }
+.tool[data-do="sound"] { min-width: 7.5em; }   /* on and off are not the same length */
+.play:not(.on) .play-tools, .play.on .play-lang { display: none; }
+
+/* the desk: the canvas fills it, and the game centres its 1280 x 720 play area in it. The frame is that same area,
+   so the poster lies exactly where the game will draw the title, and the words stand over and under its window. */
+.stage { position: relative; display: grid; place-items: center; min-height: 0; container-type: size; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; touch-action: none; }
+.stage canvas:focus-visible { outline: 2px solid oklch(var(--bone-lch) / .45); outline-offset: -2px; }   /* there all the while he walks, so it is calm */
+.frame { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s cubic-bezier(.33, 1, .68, 1); }
+.frame h1 { position: absolute; inset-inline: 0; bottom: calc(79.2% + 18px); padding-inline: 24px; text-align: center; font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); }
+.below { position: absolute; inset-inline: 0; top: calc(70.8% + 18px); display: grid; justify-items: center; gap: 10px; padding-inline: 24px; text-align: center; }
+.below p { margin: 0; }
+.start, .load, .fail { display: none; justify-items: center; align-content: center; gap: 10px; min-height: 48px; }
+.start .btn { min-height: 48px; max-width: 100%; white-space: normal; } .stage :is(.start, .keys, .own) { min-width: 0; max-width: 100%; }
+.own { max-width: 100ch; text-wrap: balance; }
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: .875rem; color: var(--bone-soft); }
+kbd { display: inline-block; min-width: 1.75em; padding: 1px 6px; border: 1px solid oklch(var(--bone-lch) / .35); border-bottom-width: 2px; border-radius: var(--r); font: inherit; font-size: .8125rem; line-height: 1.4; color: var(--bone); }
+
+/* the loading thread is sewn as the bytes come in */
+.thread { position: relative; width: min(312px, 100%); height: 8px; }
+.thread::before, .thread::after { content: ""; position: absolute; inset: 0; background: var(--stitch) repeat-x 0 / 24px 8px; }
+.thread::before { opacity: .22; }
+.thread::after { clip-path: inset(0 calc(100% - var(--p, 0) * 1%) 0 0); }
+[dir="rtl"] .thread::after { clip-path: inset(0 0 0 calc(100% - var(--p, 0) * 1%)); }
+.load-say { font-variant-numeric: slashed-zero tabular-nums; }
+.load.opening .load-say { animation: breathe 1.6s ease-in-out infinite alternate; }   /* opacity only: it runs on while the page is busy */
+@keyframes breathe { to { opacity: .5; } }
+
+/* what shows when */
+.stage[data-state="idle"] .start, .stage[data-state="loading"] .load, .stage[data-state="failed"] .fail { display: grid; }
+.stage[data-state="failed"] :is(.own, .keys) { display: none; }
+.fail [data-why] { display: none; }
+.stage[data-why="load"] [data-why="load"], .stage[data-why="cannot"] [data-why="cannot"], .stage[data-why="stopped"] [data-why="stopped"] { display: block; }
+.play.on canvas { opacity: 1; }
+.play.on .frame { pointer-events: none; }
+.play.on .poster { opacity: 0; }
+.play.on .frame > :not(.poster) { visibility: hidden; opacity: 0; transition: opacity var(--base), visibility var(--base); }
+[data-touch] :is(.own, .keys) { display: none; }
+
+/* paused, and the end: one of his windows, on the desk */
+.play-card { width: min(440px, 100% - 32px); padding: 0; margin: auto; box-shadow: var(--shadow-night); }
+.play-card::backdrop { background: oklch(var(--shade-lch) / .6); }
+.play-card .window-body { padding: 20px 24px 22px; }
+.play-card h2 { font-size: 1.75rem; margin-bottom: 10px; }
+.play-card h2:focus { outline: none; }   /* not a control: it only holds the focus, so a late Space presses nothing */
+.play-card p + p { margin-top: 14px; }
+.play-card .cta { gap: 10px 12px; }
+.play-card .btn:not(.btn-ink) { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+.play-card .btn:not(.btn-ink):hover { background: var(--red); color: var(--ink); border-color: var(--red); }
+.play-card a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; }
+.play-card[open] { animation: settle .25s cubic-bezier(.33, 1, .68, 1); }
+@keyframes settle { from { opacity: 0; transform: translateY(10px); } }
+
+/* a low window, or a phone on its side: no room over and under the picture, so the page simply stacks */
+@media (max-height: 540px) {
+  .play:not(.on) { height: auto; min-height: 100dvh; overflow: auto; }
+  .play:not(.on) .stage { container-type: inline-size; padding-block: 16px; }
+  .play:not(.on) .frame { display: grid; justify-items: center; gap: 12px; width: 100%; aspect-ratio: auto; }
+  .play:not(.on) .frame > * { position: static; }
+  .play:not(.on) .poster { order: 1; width: min(420px, 100%); height: auto; }
+  .play:not(.on) .below { order: 2; }
+}

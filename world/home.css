@@ -1,0 +1,65 @@
+/* The front page's opening: Sitti's room, the walk through her window, the street. */
+#world { position: fixed; inset: 0; width: 100vw; height: 100lvh; z-index: 3; pointer-events: none; }
+.hero2 { position: relative; z-index: 2; padding: 0; background: #0d1226; color: var(--bone); }
+/* where the window hangs before the script runs: the same sums as Room.measure() in home.js */
+.hero2 .first { --m: min(max(19.788vw, 35.18svh), 39.216svh, 27.16vw); --x: 70vw; --y: 80svh; --kx: calc(var(--x) - 1.5 * var(--m)); --ky: calc(var(--y) - .55 * var(--m)); position: relative; height: 100svh; min-height: 460px; overflow: clip; }
+[dir="rtl"] .hero2 .first { --x: 30vw; --kx: calc(var(--x) + 1.5 * var(--m)); }
+.hero2.live { height: 360svh; }
+.live .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.live .first { position: absolute; inset: 0; height: auto; min-height: 0; }
+.hero2 .city { position: absolute; inset: 0; }
+.hero2 .city img { position: absolute; left: 0; top: 0; max-width: none; width: calc(3.3 * var(--m)); height: calc(1.85625 * var(--m)); transform: translate(calc(var(--x) - 1.65 * var(--m)), calc(var(--y) - 1.66813 * var(--m))); }
+.hero2 .city canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: city-in .8s; }
+@keyframes city-in { from { opacity: 0; } }
+.hero2 .room { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.hero2 .wall { position: absolute; inset: 0; background: #443f50 url(../relight/media/loose/wall.webp) center / cover;
+  --l: calc(var(--x) - .505 * var(--m)); --r: calc(var(--x) + .505 * var(--m)); --t: calc(var(--y) - 1.655 * var(--m)); --b: calc(var(--y) + .01 * var(--m));
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--l) var(--t), var(--r) var(--t), var(--r) var(--b), var(--l) var(--b), var(--l) var(--t)); }
+[dir="rtl"] .hero2 .wall { transform: scaleX(-1); --l: calc(100% - var(--x) - .505 * var(--m)); --r: calc(100% - var(--x) + .505 * var(--m)); }
+.hero2 .sitti { position: absolute; left: 0; top: 0; width: calc(2.5 * var(--m)); aspect-ratio: 1599 / 2112; transform: translate(calc(var(--x) - 1.25 * var(--m)), calc(var(--y) - 2.35 * var(--m))); touch-action: pan-y; cursor: grab; clip-path: inset(14% 14% 14% 14%); }
+.hero2 .sitti.held { cursor: grabbing; }
+.hero2 .sitti img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.hero2 .leaves { position: absolute; inset: 0; perspective: calc(6.1 * var(--m)); perspective-origin: 50% 47%; }
+.hero2 .leaf { position: absolute; top: 22.9%; height: 46.5%; width: 18.6%; background: url(../relight/media/loose/leaf-left.webp) 0 0 / 100% 100%; transform-origin: 0 50%; left: 31.4%; transition: transform 1.5s cubic-bezier(.5, 0, .1, 1), filter 1.5s; backface-visibility: hidden; }
+.hero2 .leaf.right { left: 49.97%; width: 18.7%; background-image: url(../relight/media/loose/leaf-right.webp); transform-origin: 100% 50%; transition-delay: .12s; }
+.hero2 .leaf { animation: leaf-left 1.6s .35s cubic-bezier(.5, 0, .1, 1) both; } .hero2 .leaf.right { animation: leaf-right 1.6s .45s cubic-bezier(.5, 0, .1, 1) both; }
+@keyframes leaf-left { to { transform: rotateY(96deg); filter: brightness(.45); } }
+@keyframes leaf-right { to { transform: rotateY(-96deg); filter: brightness(.45); } }
+/* he sits here until the engine draws him in the same spot */
+.hero2 .sitti .sits { inset: auto; width: calc(.3125 * var(--m)); height: calc(.425 * var(--m)); left: calc(1.2125 * var(--m)); top: calc(1.9396 * var(--m)); transform-origin: 49.3% 100%; transform: scaleX(-1); }
+[dir="rtl"] .hero2 .sitti .sits { left: calc(.9791 * var(--m)); transform: none; }
+.awake .sits { visibility: hidden; }
+.hero2 .nail-key { position: absolute; left: 0; top: 0; width: calc(.42 * var(--m)); transform: translate(calc(var(--kx) - 50%), calc(var(--ky) - 19%)); transition: opacity .4s; }
+.hero2.has-key .nail-key { opacity: 0; }
+.hero-words { position: absolute; z-index: 2; inset-inline-start: max(var(--gutter), calc((100vw - 1280px) / 2)); top: 17svh; width: min(31rem, 40vw); transition: opacity .3s .14s, transform .5s .14s; }
+.hero-words h1 { margin: 0 0 1.4rem; line-height: 1; font-weight: 500; display: flex; align-items: center; gap: 1.1rem; }
+.hero-words h1 span { font: 500 clamp(4rem, 7.4vw, 6.6rem)/1.15 "Reem Kufi", sans-serif; }
+.hero-words h1 b { font: 500 clamp(1.1rem, 1.7vw, 1.5rem)/1 "Reem Kufi", sans-serif; letter-spacing: .34em; padding-inline-start: 1.1rem; border-inline-start: 2px solid var(--red); padding-block: .5em; }
+.hero-words .line { font: 500 clamp(1.7rem, 2.75vw, 2.5rem)/1.22 "Reem Kufi", sans-serif; margin: 0 0 1.9rem; text-wrap: balance; }
+[dir="rtl"] .hero-words .line { font-family: "Readex Pro", sans-serif; font-weight: 500; line-height: 1.6; font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
+.walking .hero-words { transition: opacity .2s, transform .5s; opacity: 0; transform: translateY(-24px); pointer-events: none; }
+/* a line over the harbour, while the room is behind us and the street is not here yet */
+.over-harbour { display: none; } .live .over-harbour { display: block; position: absolute; z-index: 2; inset-inline: var(--gutter); top: 13svh; margin: 0; text-align: center; text-wrap: balance; font: 500 clamp(2.2rem, 4.8vw, 4.4rem)/1.2 "Reem Kufi", sans-serif; opacity: 0; translate: 0 18px; transition: opacity .3s, translate .6s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.live.harbour .over-harbour { opacity: 1; translate: 0; }
+.hero-words .btn { font-size: 1.25rem; padding: 1.05rem 2rem; }
+/* on the bar of the first window, until somebody has moved it */
+.pull { position: absolute; inset-inline-end: calc(var(--bar) * .2); top: calc(var(--bar) * .5); translate: 0 -50%; padding: .2em .6em; border-radius: 99px; background: var(--red); color: var(--ink); font: 600 clamp(.875rem, calc(var(--bar) * .32), 1.125rem)/1.5 "Readex Pro", sans-serif; white-space: nowrap; pointer-events: none; animation: pull 1.5s cubic-bezier(.4, 0, .3, 1) infinite; }
+@keyframes pull { 0%, 45%, 100% { transform: none; } 20% { transform: translateX(-9px); } }
+[dir="rtl"] .pull { animation-name: pull-rtl; } @keyframes pull-rtl { 0%, 45%, 100% { transform: none; } 20% { transform: translateX(9px); } }
+/* the street: under the room as a picture with its words, or, live, the whole page with one act at a time */
+.acts { background: var(--bone); color: var(--ink); padding: clamp(48px, 7vw, 88px) max(var(--gutter), calc((100vw - 1120px) / 2)); display: grid; gap: 28px 48px; grid-template-columns: repeat(2, 1fr); }
+.acts .street-still { grid-column: 1 / -1; width: 100%; height: auto; } .act h2 { color: var(--ink); margin: 0 0 .5rem; } .act p { margin: 0 0 1rem; max-width: 34rem; } .hero2:not(.live) .act button { display: none; }
+.live .acts { position: absolute; z-index: 4; inset: 0 0 auto; background: none; padding: 9svh var(--gutter) 0; display: block; text-align: start; visibility: hidden; } .live.arrived .acts { visibility: visible; }
+.live .street-still, .js .hero2:not(.still) .street-still { display: none; } .live .act { position: absolute; inset-inline-start: var(--gutter); width: min(41rem, 48vw); top: 9svh; opacity: 0; translate: 0 14px; transition: opacity .12s, translate 0s .12s; pointer-events: none; }
+.live .act.on { opacity: 1; translate: 0; pointer-events: auto; transition: opacity .35s .14s, translate .5s .14s cubic-bezier(.2, .8, .2, 1); }
+.live .act.on > :nth-child(-n + 2) { transition: opacity .2s; } .live .act.on[data-less="1"] > p, .live .act.on[data-less="2"] > :nth-child(-n + 2) { opacity: 0; pointer-events: none; } .live .act > :nth-child(3) { translate: 0 var(--lift, 0px); transition: translate .35s var(--settle); }
+.live .act h2 { font-size: clamp(1.9rem, min(3.5vw, 5.6svh), 3.2rem); margin-bottom: .3em; text-wrap: balance; } .live .act p { font-size: clamp(1.0625rem, 2.5svh, 1.375rem); } .live .act .btn-primary { background: var(--ink); color: var(--bone); }   .live .act .btn { font-size: 1.125rem; padding: .85rem 1.6rem; } .live .act.done button { display: none; }
+.live .act .cta { justify-content: start; } .live .act:last-of-type .btn-primary { font-size: 1.25rem; padding: .75em 1.6em; } .act .soon { color: inherit; margin: 0 !important; }
+.hole { position: absolute; left: 0; top: 0; z-index: 5; cursor: grab; touch-action: none; outline-offset: 4px; }
+@media (max-aspect-ratio: 17/20) {
+  .hero2 .first, [dir="rtl"] .hero2 .first { --m: min(47.619vw, max((100svh - 330px) / 2.22, 120px)); --x: 50vw; --y: calc(100svh - .3 * var(--m)); --kx: 24px; } [dir="rtl"] .hero2 .first { --kx: calc(100vw - 24px); }
+  .hero2 .wall { background-image: url(../relight/media/loose/tall.webp); }
+  .live .acts { text-align: center; } .live .act { inset-inline: 22px; width: auto; } .live .act .cta { justify-content: center; } .live .act p { font-size: 1.125rem; margin-inline: auto; }
+  .hero-words { inset-inline: 22px; width: auto; top: 76px; text-align: center; } .hero-words h1 { justify-content: center; margin-bottom: .8rem; } .hero-words h1 span { font-size: min(3.6rem, 15.5vw); } .hero-words h1 b { font-size: min(1.1rem, 4.6vw); } .hero-words .line { font-size: 1.5rem; margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hero2 .leaf { transition: none; } }

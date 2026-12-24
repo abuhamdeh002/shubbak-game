@@ -10,13 +10,22 @@ const JAFFA = { W: 1600, H: 900, SEA: 600, V: (document.currentScript.src.match(
 
 async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how far across the picture it hangs
   const { W, SEA, V } = JAFFA;
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-  if (!gl) throw new Error("WebGL 2 is not available");
-  const image = async (src) => { const im = new Image(); im.src = src + V; await im.decode(); return im; };
+  // It starts in small pieces, so the page under it never stops: every heavy step waits for a pause in the scrolling (the still
+  // pictures stand there until then), and pictures are unpacked off the page's own thread.
+  let moved = performance.now(); const scrolls = () => { moved = performance.now(); }; addEventListener("scroll", scrolls, { passive: true });
+  const rest = async () => { do await new Promise((ok) => setTimeout(ok, Math.max(0, moved + 120 - performance.now()))); while (performance.now() - moved < 120); };
+  const image = async (src) => {
+    const r = await fetch(src + V); if (!r.ok) throw new Error(src + " " + r.status); const blob = await r.blob();
+    try { return await createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); } catch { /* an older browser: a plain picture */ }
+    const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode(); return im;
+  };
   const size = Math.min(screen.width, screen.height) < 700 ? "-small" : "";   // phones
   const [night, lamps, mask, boats, slots, book] = await Promise.all([
     image(media + `jaffa-night${size}.webp`), image(media + `jaffa-lamps${size}.webp`), image(media + `jaffa-mask${size}.webp`), image(media + "jaffa-boats.webp"),
     fetch(media + "slots.json" + V).then((r) => r.json()), fetch(motifs + V).then((r) => r.json())]);
+  await rest();
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+  if (!gl) throw new Error("WebGL 2 is not available");
 
   // ---- the stitches: 14 motifs in two rows, stitched in the order of the game's acts, row by row ------------------
   const COLS = 118, ROWS = 31, stitches = [];
@@ -40,8 +49,10 @@ async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how fa
   };
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-  [night, lamps].forEach((im, i) => { tex(i, gl.LINEAR, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); });
+  for (const [i, im] of [night, lamps].entries()) { await rest(); tex(i, gl.LINEAR, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); await rest(); gl.activeTexture(gl.TEXTURE0 + i); gl.generateMipmap(gl.TEXTURE_2D); }
+  await rest();
   tex(2, gl.LINEAR, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, mask); gl.generateMipmap(gl.TEXTURE_2D);
+  await rest();
   // how much of the window light reaches each point, from the windows that are lit
   const share = new Uint8Array(W * SEA); tex(3, gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, W, SEA, 0, gl.RED, gl.UNSIGNED_BYTE, share);
   const cloth = new Uint8Array(COLS * ROWS * 4); tex(4, gl.LINEAR, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, COLS, ROWS, 0, gl.RGBA, gl.UNSIGNED_BYTE, cloth); gl.generateMipmap(gl.TEXTURE_2D);
@@ -62,7 +73,7 @@ async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how fa
     }
     return [y0, y1];
   }
-  slots.forEach((_, i) => spread(i, all, 1));
+  for (let i = 0, since = performance.now(); i < slots.length; i++) { spread(i, all, 1); if (performance.now() - since > 6) { await rest(); since = performance.now(); } }
   let sum = 0, dirty = null;
   function light(n, amount) {      // window n (1-based) shines by amount: 0 dark, 1 lit, up to 2
     const i = n - 1, by = amount - amounts[i]; if (!by) return;
@@ -70,6 +81,10 @@ async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how fa
     dirty = dirty ? [Math.min(dirty[0], a), Math.max(dirty[1], b)] : [a, b];
     const s = stitches[i], o = (s.y * COLS + s.x) * 4; cloth.set([...s.c, 255].map((v) => v * Math.min(1, amount)), o);
   }
+  // aim: how bright each window should be, (slot, i) => amount. They are lit a few milliseconds a frame, so a sweep over all of them never stops the page.
+  let want = null, turn = 0;
+  function aim(f) { want = f; turn = 0; }
+  function follow() { for (const t = performance.now(); want && performance.now() - t < 4; turn++) { if (turn >= slots.length) { want = null; break; } light(turn + 1, want(slots[turn], turn)); } }
   function upload() {
     if (!dirty) return;
     const [a, b] = dirty, rest = sum / slots.length; dirty = null;
@@ -80,7 +95,7 @@ async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how fa
 
   // ---- the picture ---------------------------------------------------------------------------------------------------
   const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
 void main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }`));
@@ -189,7 +204,7 @@ vec3 water(vec2 p) {
   // Dyed thread: it takes the city's own light off the water, so it breaks and flares on the same ripples.
   float scale = (p.y + 400.) / 1150., grain = vnoise(vec2(p.x * .085, p.y * 1.05) / scale + vec2(uT * .35, uT * .9 + 9. * s.y));
   float glint = pow(smoothstep(.18, .95, grain + 7. * s.y), 1.7), lum = dot(c, vec3(.35, .45, .2));
-  c = c * (1. - .72 * t.a) + t.rgb * (.022 + lum * 1.5 + (.10 + lum * 7.) * glint * 1.5);
+  c = c * (1. - .72 * t.a) + t.rgb * (.085 + lum * 1.9 + (.10 + lum * 7.) * glint * 1.5);
   return c;
 }
 
@@ -213,7 +228,9 @@ void main() {
   outColor = vec4(c + (hash(gl_FragCoord.xy + fract(uT) * 61.) - .5) * .012, 1.);
 }`));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  const par = gl.getExtension("KHR_parallel_shader_compile"); if (par) while (!gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR) && !gl.isContextLost()) await new Promise((ok) => setTimeout(ok, 12));
+  await rest(); removeEventListener("scroll", scrolls);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error([...gl.getAttachedShaders(prog) ?? []].map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const at = (n) => gl.getUniformLocation(prog, n);
   ["uNight", "uLamps", "uMask", "uShare", "uCloth", "uBoats"].forEach((n, i) => gl.uniform1i(at(n), i));
@@ -232,12 +249,12 @@ void main() {
   }
 
   return {
-    slots, light, pace,
+    slots, light, aim, pace,
     due: (ms) => ms - before > 12,   // fast screens ask 120 to 240 times a second; about 60 to 80 is plenty
     stitch: (n) => stitches[n - 1],
     // view: { k, x, y } = device pixels per page unit, and where the page's corner lands
     draw(view, seconds) {
-      upload();
+      follow(); upload();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(uView, 1 / view.k, -view.x / view.k, -view.y / view.k); gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uT, seconds % 3600);

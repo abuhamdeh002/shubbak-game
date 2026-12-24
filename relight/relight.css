@@ -60,6 +60,8 @@ a { color: var(--accent-night); }
 .zoom button { min-width: 44px; padding: .4rem .6rem; }
 .back { position: fixed; inset-inline-end: 1rem; bottom: 1rem; z-index: 1; display: flex; gap: .35rem; font-size: .875rem; }
 .back a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; padding: 0 .75rem; border-radius: var(--r); background: oklch(var(--shade-lch) / .78); }
+.back .btn { background: var(--bone); color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.back .btn:hover { background: var(--red); }
 /* "Through the Shubbak": once per visit, the visitor scrolls Sitti's shutters open. The room is a film with a clear
    opening, so what stands behind the window is the live city itself. */
 #intro { position: fixed; inset: 0; z-index: 3; transition: opacity 1.2s ease; touch-action: none; }
@@ -81,3 +83,13 @@ body.film::after { opacity: 0; }
 }
 @media (max-width: 520px) { .hint { display: none; } #go { bottom: 5rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* From page to page: the next one is a window that opens over this one. Browsers without it just change the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: .5s; }
+  ::view-transition-old(root) { animation: page-under .5s cubic-bezier(.33, 1, .68, 1) both; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: page-open .5s cubic-bezier(.33, 1, .68, 1) both; mix-blend-mode: normal; }
+}
+@keyframes page-open { from { clip-path: inset(50% 32% 50% 32% round 3px); } to { clip-path: inset(0 round 0); } }
+@keyframes page-under { to { filter: brightness(.45); } }

@@ -1,0 +1,108 @@
+/* Everything after the road: Sitti's cloth, the choir on its thread, the flags and her postcards, Jaffa, the last window, the small print. */
+.page-thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+[dir="rtl"] .page-thread { transform: scaleX(-1); }
+.page-thread path { fill: none; stroke: #c2241c; stroke-width: 3; stroke-linecap: round; } .page-thread .under { stroke: #1a120e55; stroke-width: 3.5; translate: 2px 4px; }
+.table, .choir, .flagwall, .jaffa, .last { position: relative; --edge: calc(var(--gutter) / 2); } @media (max-width: 900px) { .table, .choir, .flagwall, .jaffa, .last { --edge: 6px; } }      /* clear of the menu button; rest.js knows it too */
+
+/* ---------- Sitti's cloth ---------- */
+.table { background: #e9dfca url(../assets/linen.webp) 0 0 / 256px; padding: 132px 0 56px; box-shadow: inset 0 22px 34px -18px #3b2a1c99; }
+.table-top { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding-inline: var(--gutter); display: grid; grid-template-columns: 1.12fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
+.sheet { position: relative; rotate: -1.6deg; background: #fbf5e6; padding: clamp(28px, 3.4vw, 52px); padding-inline-start: clamp(84px, 9vw, 136px); border-radius: 2px; box-shadow: 0 1px 1px #5b432b55, 0 18px 34px -12px #5b432b88; }
+[dir="rtl"] .sheet { rotate: 1.6deg; }
+.sheet-key { position: absolute; top: -58px; inset-inline-start: 14px; width: clamp(72px, 7.4vw, 108px); height: auto; filter: drop-shadow(5px 9px 5px #4a331f88); }
+.sheet .letter { margin: 0; padding: 0; border: 0; background: none; }
+.letter .ink { font: 400 clamp(1.3rem, 1.85vw, 1.75rem)/1.5 "Readex Pro", sans-serif; margin: 0 0 1em; }
+.letter .ink:lang(ar) { line-height: 1.75; } .letter [lang="ar"] { font: 400 1.25rem/1.8 "Readex Pro", sans-serif; margin: 0 0 .8em; }
+.tale h2 { font-size: clamp(2.2rem, 3.8vw, 3.5rem); line-height: 1.08; margin: 0 0 20px; } [dir="rtl"] .tale h2 { line-height: 1.35; }
+.tale p { font-size: clamp(1.125rem, 1.35vw, 1.25rem); margin: 0 0 16px; } [dir="rtl"] .tale p { line-height: 1.85; }
+.sources summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: .25em; } .sources p { font-size: .9375rem; color: var(--ink-soft); }
+.book { position: relative; z-index: 2; margin: 52px 0 0; padding: 22px var(--gutter) 0; text-align: center; }
+.book::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: var(--stitch) center / 24px 8px repeat-x; }
+.book-still { margin: 0 auto; width: min(300px, 70vw); height: auto; } .js .book:not(.book-off) .book-still, .book-on .book-still { display: none; }
+.book-on { max-width: 1240px; margin-inline: auto; display: grid; grid-template-columns: 1.5fr 1fr; column-gap: clamp(36px, 5vw, 80px); align-items: center; text-align: start; } .book-on::before { margin-inline: calc(50% - 50vw); }
+.motifs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+.hoop { grid-row: span 2; display: grid; justify-items: center; text-align: center; margin: 0; } .hoop canvas { width: min(100%, 300px); aspect-ratio: 1; padding: 18px; background: #f7efdd; box-shadow: 0 1px 1px #5b432b55, 0 14px 28px -12px #5b432b88; rotate: 1.2deg; }
+.hoop p { margin: 16px 0 0; min-height: 5.2em; font-size: 1.25rem; text-wrap: balance; } .hoop b { font: 500 2rem/1.25 "Reem Kufi", sans-serif; } .hoop bdi { font-size: 1.25rem; }
+.motifs button { display: block; width: 100%; aspect-ratio: 1; min-height: 44px; padding: 9%; border: 0; border-radius: var(--r); background: none; cursor: pointer; transition: background var(--fast); }
+.motifs button:hover { background: #fff8; } .motifs [aria-pressed="true"] { background: #fffb; box-shadow: inset 0 0 0 2px var(--accent); }
+.motifs canvas { display: block; width: 100%; height: 100%; }
+.book figcaption { font-size: 1.125rem; color: var(--ink); margin: 14px auto 0; max-width: 46rem; text-wrap: balance; } .book-on figcaption { margin: 0 0 18px; align-self: end; }
+
+/* ---------- The choir: the thread itself sings ---------- */
+.choir { background: var(--ink); color: var(--bone); padding: 72px 0 40px; overflow: clip; }
+.choir-words { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding-inline: var(--gutter); }
+.choir-words > div { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(20px, 3vw, 44px); align-items: center; }
+.choir-words > div > * { grid-column: 2; } .choir h2 { font-size: clamp(2.2rem, 5vw, 4.4rem); line-height: 1.08; margin: 0 0 12px; } [dir="rtl"] .choir h2 { line-height: 1.35; }
+.choir p { max-width: 44rem; margin: 0; font-size: 1.125rem; color: var(--bone); } .choir .note { font-size: 1rem; color: var(--bone-soft); }
+.choir .song-btn { grid-column: 1; grid-row: 1 / span 2; width: clamp(76px, 9vw, 128px); height: clamp(76px, 9vw, 128px); } .choir .song-btn svg { width: 40%; height: 40%; }
+.choir audio { grid-column: 1 / -1; width: 100%; margin-block: 24px; }
+.choir .song-wave { grid-column: 1 / -1; width: calc(100cqw - 2 * var(--edge)); margin: 10px calc((100% - 100cqw) / 2 + var(--edge)); height: clamp(120px, 21vh, 190px); }
+.choir { container-type: inline-size; } .choir .song-wave canvas { height: 100%; }
+.choir .song-foot { display: flex; gap: 8px 28px; align-items: baseline; flex-wrap: wrap; } .choir .song-time { min-width: 7em; font-size: 1.125rem; color: var(--bone); }
+
+/* ---------- The flags, and the postcard she hands you ---------- */
+.flagwall { background: var(--bone); padding: 80px 0 64px; }
+.flagwall-in { max-width: 1400px; margin: 0 auto; padding-inline: calc(var(--gutter) + 8px); display: grid; grid-template-columns: minmax(330px, 6fr) 6fr; gap: clamp(32px, 5vw, 80px); align-items: start; }
+.flagwall h2 { font-size: clamp(2rem, 3.4vw, 3.1rem); line-height: 1.1; margin: 0 0 14px; text-wrap: balance; } [dir="rtl"] .flagwall h2 { line-height: 1.35; }
+.flagwall-words > p { color: var(--ink-soft); } .flagwall .flags-say { color: var(--ink); min-height: 4.8em; }
+.postcard { position: relative; aspect-ratio: 700 / 540; margin: 26px 0 22px; --from: 64px 0; } [dir=rtl] .postcard { --from: -64px 0; }
+.postcard img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 2px; box-shadow: 0 1px 2px #1a1c2c44, 0 14px 26px -10px #1a1c2c66; rotate: var(--tilt, -1.4deg); }
+.flags li.mine { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 2px; z-index: 1; }
+.js .postcard .new { animation: hand .5s var(--settle); } @keyframes hand { from { translate: var(--from); rotate: 3deg; scale: 1.02; } }
+.flagwall .flags { --w: calc((min(100vw, 1400px) - 112px) * .47 / 16); display: grid; grid-template-columns: repeat(auto-fill, var(--w)); justify-content: space-between; gap: 9px 6px; }
+.flagwall .flags li { cursor: pointer; } .js .flags li:not(.up) { background-image: none; }
+.flagwall .langs { margin-top: 18px; } .flagwall .note { margin: 0; font-size: .875rem; color: var(--ink-soft); }
+
+/* ---------- Jaffa, edge to edge ---------- */
+.jaffa { container-type: inline-size; background: var(--night); color: var(--bone); padding: 0; overflow: clip; --jh: max(56.25cqw, 620px); --bw: max(100cqw, calc(var(--jh) * 16 / 9)); }
+.jaffa .compare { width: var(--bw); height: var(--jh); aspect-ratio: auto; margin-inline-start: calc((100cqw - var(--bw)) / 2); }
+.jaffa .compare img { height: 100%; object-fit: cover; }
+.jaffa .compare input { inset-inline-start: calc((var(--bw) - 100cqw) / 2); width: 100cqw; }
+.jaffa .compare { margin-top: -84px; -webkit-mask: linear-gradient(#0000, #000 22%); mask: linear-gradient(#0000, #000 22%); }
+.jaffa { display: flex; flex-direction: column-reverse; padding-top: 64px; } .jaffa .compare { flex: none; }
+.jaffa-words { position: relative; z-index: 2; box-sizing: border-box; width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: var(--gutter); display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 8px clamp(24px, 3vw, 48px); align-items: start; pointer-events: none; } .jaffa-words a { pointer-events: auto; justify-self: start; }
+.jaffa-words h2 { grid-row: span 2; }
+.jaffa h2 { font-size: clamp(2.4rem, 5vw, 4.6rem); line-height: 1.05; margin: 0 0 14px; } [dir="rtl"] .jaffa h2 { line-height: 1.3; }
+.jaffa .lit { position: absolute; z-index: 1; left: var(--n, 50%); top: 50%; translate: -50% -118px; margin: 0; padding: .1em .6em; border-radius: 99px; background: #161c35d9; color: var(--bone); font: 500 1.75rem/1.4 "Reem Kufi", sans-serif; white-space: nowrap; pointer-events: none; } .lit:has(b:empty) { display: none; } .lit i { font: 600 1rem/1.5 "Readex Pro", sans-serif; background: var(--red); color: var(--ink); padding: .25em .7em; border-radius: 99px; margin-inline-end: .5em; vertical-align: .15em; } .touched .lit i { display: none; } .lit b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.jaffa p { margin: 0 0 12px; font-size: 1.0625rem; } .jaffa .btn { margin-top: 6px; color: var(--bone); background: #161c35cc; }
+
+/* ---------- Home, and the small print ---------- */
+.last .scene-stage { min-height: 100svh; }
+.last-key { height: clamp(150px, 27svh, 260px); width: auto; margin: 0 0 26px; filter: drop-shadow(10px 16px 9px #0b0d1a99); }
+.last-key { position: relative; z-index: 3; cursor: pointer; transform-origin: 46.7% 2%; } @media (hover: hover) and (prefers-reduced-motion: no-preference) { .last-key:hover { animation: swing 1.6s cubic-bezier(.4, 0, .3, 1); } } @keyframes swing { 20% { rotate: 9deg; } 45% { rotate: -6deg; } 70% { rotate: 3deg; } 88% { rotate: -1deg; } }
+.last h2 { font-size: clamp(3rem, 6.6vw, 6rem); margin: 0 0 .1em; } .last .lede { font-size: clamp(1.25rem, 2vw, 1.75rem); } .last .cta .btn { font-size: min(1.375rem, 5.2vw); padding: 1.1rem min(2.4rem, 6vw); }
+.last .scene-view { container-type: size; --k: max(100cqw / 1600, 100cqh / 900); }
+.last .scene-view .home-him { inset: auto; width: calc(84 * var(--k)); height: calc(114.2 * var(--k)); left: calc(50cqw + (1076 - 800 - 42) * var(--k)); top: calc(50cqh + (706 - 450 - 114) * var(--k)); object-fit: fill; filter: brightness(.82) saturate(.9); }
+[dir="rtl"] .last .scene-view .home-him { left: calc(50cqw - (1076 - 800 + 42) * var(--k)); transform: scaleX(-1); }
+.print { background: #1a1b2c; color: var(--bone); --red: var(--lamp); --accent: var(--lamp); padding: 60px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))) 44px; }
+.print h2 { font-size: 1.5rem; margin: 0 0 6px; } .print .facts { grid-template-columns: repeat(3, 1fr); gap: 0 clamp(28px, 4vw, 56px); } .print .facts li:nth-child(n) { grid-column: auto; border: 0; }
+.print > .facts strong { font: 500 clamp(2.3rem, 4.2vw, 3.9rem)/1.08 "Reem Kufi", sans-serif; margin: 0 0 .25em; text-wrap: balance; } [dir="rtl"] .print > .facts strong { line-height: 1.35; } .print > .facts span { font-size: 1.125rem; } .print .facts span { color: oklch(from var(--bone) calc(l - .1) c h); } .print a { color: inherit; }
+.more-facts { margin-top: 14px; } .more-facts summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: .25em; } .print .more-facts .facts { grid-template-columns: 1fr 1fr 2fr; }
+.foot-in { max-width: 1240px; margin: 0 auto; padding-inline: var(--gutter); display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(40px, 7vw, 110px); }
+.foot .maker { text-align: start; font-size: 1rem; } .foot .maker h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); line-height: 1.2; margin: 0 0 14px; color: var(--bone); } .foot .maker p { color: var(--bone-soft); margin: 0 0 10px; }
+.foot-more { display: grid; gap: 6px; align-content: start; } .foot-more p { margin: 0; } .foot .tag-line span { display: block; width: fit-content; }
+
+@media (max-width: 900px) {
+  .table { padding-top: 116px; } .table-top, .flagwall-in, .foot-in { grid-template-columns: minmax(0, 1fr); } .book-on { grid-template-columns: minmax(0, 1fr); } .hoop { grid-row: auto; }
+  .flagwall .flags { --w: 30px; gap: 7px 5px; } .print .facts, .print .more-facts .facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .choir h2 { font-size: clamp(1.7rem, 10vw, 2.8rem); } .choir .song-btn { width: 72px; height: 72px; }
+  .table-top { gap: 36px; } .sheet { padding: 64px 28px 24px 34px; } [dir="rtl"] .sheet { padding: 64px 34px 24px 28px; } .sheet-key { width: 64px; inset-inline-start: 8px; }
+  .choir { padding-top: 56px; } .choir-words > div > p { grid-column: 1 / -1; } .choir .song-btn { grid-area: 1 / 1; margin-bottom: 20px; } .choir-words > div > h2 { grid-column: 1 / -1; } .choir h2 { margin: 0; } .choir-words > div > h2 + p { margin-top: 16px; }
+  .hoop { grid-template-columns: 38% 1fr; gap: 18px; align-items: center; justify-items: start; text-align: start; margin-bottom: 18px; } .hoop canvas { padding: 9px; } .hoop p { margin: 0; min-height: 7.2em; font-size: 1.125rem; display: grid; align-content: center; } .hoop b { font-size: 1.6rem; } .hoop i, .hoop br { display: none; } .hoop bdi { justify-self: start; }
+  .flagwall { padding-block: 56px 48px; }
+  /* the postcard stays in sight while a thumb goes through the flags */
+  .flagwall { overflow-x: clip; } .flagwall-in { display: block; } .flagwall-words { display: contents; } .postcard { position: sticky; top: 72px; z-index: 3; --card: min(76vw, 300px); --from: 0 -46px !important; width: var(--card); margin: 52px calc(50% - var(--card) / 2) 260px; } .postcard::before { content: ""; position: absolute; inset: -44px calc(50% - 50vw) -12px; background: linear-gradient(#0000, oklch(from var(--bone) l c h / .74) 14px, var(--bone) 28px); }
+  .flagwall-in > div:last-child { margin-top: -160px; }   /* the card and its words let go here, above the small print */
+  .flagwall .flags-say { position: sticky; top: calc(72px + min(58.7vw, 232px) + 12px); z-index: 2; background: var(--bone); min-height: 3.2em; margin: -260px 0 172px; padding-block: 6px; text-align: center; }
+}
+@media (max-width: 900px) { .jaffa-words { grid-template-columns: minmax(0, 1fr); } .jaffa .compare { margin-top: -40px; } .jaffa-words h2 { grid-row: auto; } }
+@media (max-aspect-ratio: 1) { .jaffa { --jh: 64svh; padding-top: 52px; } }
+@media (max-width: 900px) { .jaffa { flex-direction: column; padding-bottom: 28px; } .jaffa-words { display: contents; } .jaffa-words > * { margin-inline: var(--gutter); position: relative; z-index: 2; } .jaffa-words h2 { order: -1; } .jaffa-words > :is(h2, p) { margin-inline: 0; padding-inline: var(--gutter); } .jaffa-words p { margin-top: 18px; margin-bottom: 0; } .jaffa-words .btn { margin-top: 20px; align-self: start; } }
+@media (max-width: 640px) { .flagwall .flags { --w: 34px; gap: 9px 6px; } .motifs { grid-template-columns: repeat(5, 1fr); } .last .cta { flex-direction: column; align-items: center; } .last-key { display: block; height: 15svh; margin: 0 auto 14px; } .last .lede { margin-bottom: 14px; } .print > .facts a { text-decoration-thickness: 2px; } }
+@media (max-aspect-ratio: 17/20) {
+  .last .scene-view { --k: max(100cqw / 720, 100cqh / 1280); }
+  .last .scene-view .home-him, [dir="rtl"] .last .scene-view .home-him { width: calc(76 * var(--k)); height: calc(103.4 * var(--k)); left: calc(50cqw - 38 * var(--k)); top: calc(100cqh - (1280 - 1136 + 103) * var(--k)); }
+}
+@media (prefers-reduced-motion: reduce) { .js .postcard .new { animation: none; } }

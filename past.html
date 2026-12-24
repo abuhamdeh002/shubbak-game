@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The past · SHUBBAK</title>
+<link rel="icon" href="assets/icon.png?v=26dc64b2">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#F0DCB3}canvas{position:fixed;inset:0;width:100%;height:100%}</style>
+<script>
+// a hole onto the front page's level (world/stage.js paints it); on its own it has nothing to show
+if (!window.opener || opener.closed) location.replace("./");
+else setInterval(() => { if (!opener || opener.closed) close(); }, 700);
+</script>
+</head>
+<body><canvas id="hole"></canvas></body>
+</html>

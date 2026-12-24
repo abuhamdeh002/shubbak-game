@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>العب الألغاز الأولى · شبّاك</title>
+<meta name="description" content="الألغاز الأولى من لعبة شبّاك داخل هذه الصفحة. اسحب نوافذه، وأوصِل فتًى فلسطينيًّا إلى الباب.">
+<meta property="og:site_name" content="SHUBBAK · شبّاك">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="نافذة من الماضي فوق شارع اليوم، والصبيّ واقف داخلها.">
+<meta name="twitter:title" content="العب الألغاز الأولى · شبّاك">
+<meta name="twitter:description" content="الألغاز الأولى من لعبة شبّاك داخل هذه الصفحة. اسحب نوافذه، وأوصِل فتًى فلسطينيًّا إلى الباب.">
+<meta name="theme-color" content="#1A1C2C">
+<link rel="icon" href="../../assets/icon.png?v=2" type="image/png">
+<link rel="alternate" hreflang="ar" href="https://abuhamdeh002.github.io/shubbak-game/ar/play/">
+<link rel="alternate" hreflang="en" href="https://abuhamdeh002.github.io/shubbak-game/play/">
+<link rel="canonical" href="https://abuhamdeh002.github.io/shubbak-game/ar/play/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar">
+<meta property="og:url" content="https://abuhamdeh002.github.io/shubbak-game/ar/play/">
+<meta property="og:title" content="العب الألغاز الأولى · شبّاك">
+<meta property="og:description" content="الألغاز الأولى من لعبة شبّاك داخل هذه الصفحة. اسحب نوافذه، وأوصِل فتًى فلسطينيًّا إلى الباب.">
+<meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og-ar.jpg?v=2766ca05">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/ReemKufi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/ReadexPro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../site.css?v=5f4c50e6">
+<link rel="stylesheet" href="../../play/play.css?v=5f4c50e6">
+<script src="../../play/play.js?v=5f4c50e6" defer></script>
+</head>
+<body class="play">
+
+<header class="play-bar">
+  <a class="brand" href="../" aria-label="العودة إلى الصفحة الرئيسية"><span aria-hidden="true">→</span>&nbsp;شبّاك</a>
+  <p class="play-at" aria-live="polite" data-say="اللغز {i} من {n}"></p>
+  <div class="play-tools">
+    <button type="button" class="tool" data-do="restart" title="ابدأ هذا اللغز من جديد (R)">إعادة</button>
+    <button type="button" class="tool" data-do="help" title="أيّ نافذة تُحرَّك، ثم إلى أين (H)">مساعدة</button>
+    <button type="button" class="tool" data-do="sound" data-on="الصوت: يعمل" data-off="الصوت: مكتوم">الصوت: يعمل</button>
+    <button type="button" class="tool" data-do="full" aria-pressed="false">ملء الشاشة</button>
+    <button type="button" class="tool" data-do="pause" title="توقّف، واستعد الصفحة (Esc)">توقّف</button>
+  </div>
+  <a class="tool play-lang" href="../../play/" hreflang="en" lang="en">English</a>
+</header>
+
+<main class="stage" data-state="idle" data-bytes="13328111" data-v="11bdfbaa">
+  <canvas id="game" tabindex="0" role="application" aria-label="اللعبة. امشِ به بالأسهم أو بالحرفين A وD، واقفز بمفتاح المسافة، واسحب النوافذ بالفأرة. المفتاح Esc يوقف اللعبة."></canvas>
+
+  <div class="frame">
+    <img class="poster" src="../../play/title_ar.webp?v=21b6d72c" width="1600" height="900" fetchpriority="high" alt="من اللعبة: نافذة تطلّ على شارع من البيوت الحجرية القديمة، وفيها: كلّ شبّاك دربٌ إلى الدار. امشِ به إلى الباب. الفتى واقف على اليسار.">
+
+    <h1>الألغاز الأولى</h1>
+
+    <div class="below">
+      <div class="start">
+        <button type="button" class="btn btn-primary" hidden>العب الألغاز الأولى هنا · <!-- mb -->١٤<!-- /mb --> ميغابايت</button>
+        <p class="touch" hidden>تحتاج هذه الألغاز إلى لوحة مفاتيح وفأرة ونافذة عريضة. افتح هذه الصفحة على حاسوب، وأوصِله إلى الدار من هناك.</p>
+        <a class="btn btn-primary touch" href="../#try" hidden>جرّبها بإبهامك</a>
+        <noscript><p>تحتاج اللعبة إلى JavaScript، وهي معطّلة في هذا المتصفّح.</p></noscript>
+      </div>
+      <div class="load">
+        <div class="thread" role="progressbar" aria-label="تحميل اللعبة" aria-valuemin="0" aria-valuemax="100"></div>
+        <p class="load-say" data-say="{i} من {n} ميغابايت" data-open="نفتح شبّاكه…"></p>
+      </div>
+      <div class="fail" role="alert">
+        <p data-why="load">لم تُحمَّل اللعبة. تحقّق من اتصالك ثم حاوِل مرّة أخرى.</p>
+        <p data-why="cannot">هذا المتصفّح لا يستطيع رسم اللعبة. تستطيع ذلك النسخ الحديثة من Chrome وEdge وFirefox وSafari.</p>
+        <p data-why="stopped">توقّفت اللعبة. أعِد تحميلها لتكمل.</p>
+        <p><button type="button" class="btn btn-primary again">حاوِل مرّة أخرى</button> <a class="btn" href="../">العودة إلى الصفحة الرئيسية</a></p>
+      </div>
+      <p class="own">هنا نوافذه داخل هذه الصفحة. أمّا في اللعبة الكاملة فهي نوافذ سطح مكتبك أنت.</p>
+      <p class="keys"><span><bdi dir="ltr"><kbd>←</kbd> <kbd>→</kbd></bdi> أو <bdi dir="ltr"><kbd>A</kbd> <kbd>D</kbd></bdi> للمشي</span> <span><kbd>المسافة</kbd> للقفز</span> <span>اسحب النافذة من شريط عنوانها</span> <span><kbd>Esc</kbd> للتوقّف</span></p>
+    </div>
+  </div>
+</main>
+
+<dialog class="window play-card" id="pause" aria-labelledby="pause-title">
+  <div class="window-bar"><span>شبّاك</span></div>
+  <div class="stitches" aria-hidden="true"></div>
+  <div class="window-body">
+    <h2 id="pause-title">توقّفنا قليلًا</h2>
+    <p>هو ينتظرك حتى تعود.</p>
+    <p class="cta">
+      <button type="button" class="btn" data-do="continue" autofocus>تابِع</button>
+      <button type="button" class="btn btn-ink" data-do="over">أعِد هذا اللغز</button>
+    </p>
+    <p><a href="../">العودة إلى الصفحة الرئيسية</a></p>
+  </div>
+</dialog>
+
+<dialog class="window play-card" id="end" aria-labelledby="end-title">
+  <div class="window-bar"><span>شبّاك</span></div>
+  <div class="stitches" aria-hidden="true"></div>
+  <div class="window-body">
+    <h2 id="end-title" tabindex="-1" autofocus>أولى خطواته إلى الدار.</h2>
+    <p>بنيتَها له من النوافذ. وفي اللعبة الكاملة تمرّ بقيّة الطريق بسطح مكتبك أنت، عبر النوافذ المفتوحة أمامك.</p>
+    <p class="cta">
+      <a class="btn" href="../">العودة إلى الصفحة الرئيسية</a>
+      <button type="button" class="btn btn-ink" data-do="again">العب من جديد</button>
+    </p>
+    <p><!-- store:end --><span class="soon">تصدر على ستيم، لويندوز.</span><!-- /store:end --></p>
+  </div>
+</dialog>
+
+</body>
+</html>
