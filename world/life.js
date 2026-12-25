@@ -44,7 +44,7 @@ export function live(all, lens, t, hz, seg) {
       else { line(0, -4.5, 0, -8.2, 2); line(0, -7.4, sw * 1.2, -5.2, 0.9); seg(x, y - 9.6, 1.4, x, y - 9.6, 1.4, SEPIA, A); }
     }
   }
-  const [a, b] = all.sky, wide = b - a + 160, turn = wide / 47 + 14, n = Math.floor((t + 9) / turn), u = (t + 9) % turn, dir = n % 2 ? -1 : 1, up = 260 + n * 53 % 110;
+  const [a, b] = all.sky, wide = b - a + 160, turn = wide / 47 + 14, n = Math.floor((t + 9) / turn), u = (t + 9) % turn, dir = n % 2 ? -1 : 1, up = 160 + n * 53 % 26;   // low over the roofs: higher up they cross the page's words, and look like dots on Arabic letters
   if (u < wide / 47) for (const [back, dy, ph] of all.birds) {
     const x = (dir > 0 ? a - 80 : b + 80) + dir * (u * 47 - back), y = hz - up + dy, w = 3.2 + Math.sin(ph + t * 9) * 2;
     seg(x, y, 0.5, x - 4, y - w, 0.5, INK, 0.55); seg(x, y, 0.5, x + 4, y - w, 0.5, INK, 0.55);

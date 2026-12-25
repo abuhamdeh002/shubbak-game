@@ -72,7 +72,7 @@ main, .zoom, .back, body::after { transition: opacity 1s ease; }
 body.film :is(main, .zoom, .back) { visibility: hidden; opacity: 0; }
 body.film::after { opacity: 0; }
 #skip { position: absolute; inset-inline-end: 1rem; bottom: 1rem; z-index: 1; }
-#go { position: absolute; left: 50%; bottom: 1.4rem; z-index: 1; margin: 0; white-space: nowrap; transform: translateX(-50%); color: var(--bone);
+#go { position: absolute; left: 50%; bottom: 1.4rem; z-index: 1; margin: 0; white-space: nowrap; transform: translateX(-50%); color: var(--bone); padding: .4rem .9rem; border-radius: var(--r); background: oklch(var(--ink-lch) / .8);
   text-shadow: 0 1px 6px oklch(var(--shade-lch)); transition: opacity .6s; animation: nudge 1.6s ease-in-out infinite; }
 #go.done { opacity: 0; }
 @keyframes nudge { 50% { transform: translate(-50%, 5px); } }

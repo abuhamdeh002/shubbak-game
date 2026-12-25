@@ -53,12 +53,14 @@ kbd { display: inline-block; min-width: 1.75em; padding: 1px 6px; border: 1px so
 [data-touch] :is(.own, .keys) { display: none; }
 
 /* paused, and the end: one of his windows, on the desk */
-.play-card { width: min(440px, 100% - 32px); padding: 0; margin: auto; box-shadow: var(--shadow-night); }
-.play-card::backdrop { background: oklch(var(--shade-lch) / .6); }
+.play-card { width: min(480px, 100% - 32px); padding: 0; margin: auto; box-shadow: var(--shadow-night); }
+.play-card::backdrop { background: oklch(var(--shade-lch) / .6); backdrop-filter: blur(5px); }   /* the game's words behind a card never read through it */
+.play.on .stage[data-state="ended"] canvas { opacity: 0; }   /* the last card stands alone, not on Sitti's letter */
 .play-card .window-body { padding: 20px 24px 22px; }
 .play-card h2 { font-size: 1.75rem; margin-bottom: 10px; }
 .play-card h2:focus { outline: none; }   /* not a control: it only holds the focus, so a late Space presses nothing */
-.play-card p + p { margin-top: 14px; }
+.play-card p + p { margin-top: 14px; } .play-card p:last-child { margin-bottom: 0; }
+.play-card .soon { color: var(--ink-soft); }
 .play-card .cta { gap: 10px 12px; }
 .play-card .btn:not(.btn-ink) { background: var(--ink); color: var(--bone); border-color: var(--ink); }
 .play-card .btn:not(.btn-ink):hover { background: var(--red); color: var(--ink); border-color: var(--red); }

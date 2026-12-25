@@ -1,6 +1,6 @@
 // The rules of the game, ported from core/regions.gd, world/level.gd and world/hero.gd: the top window owns the spot,
 // only what a window shows is solid, and while no window sees him his time stands still.
-import { DOOR, HEM, shows } from "./world.js?v=fafbb113";
+import { DOOR, HEM, shows } from "./world.js?v=40fa04dd";
 
 const SPEED = 230, ACCEL = 2600, AIR = 1500, G = 1500, JUMP = 560, COYOTE = 0.1, BUFFER = 0.12, HX = 8, HY = 15;
 const STEP = 1 / 60;

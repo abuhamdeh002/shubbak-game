@@ -1,6 +1,6 @@
 // The front page's director. The words, the wall and the still city are plain HTML; this brings them to life, the light things first:
 // at once the shutters and the hand on the window; with the first touch, scroll or quiet moment the game's own world and the live city.
-import { Room, street } from "./home.js?v=fafbb113";
+import { Room, street } from "./home.js?v=40fa04dd";
 
 const $ = (q, el = document) => el.querySelector(q), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const hero = $(".hero2"), here = new URL(".", import.meta.url).href, root = new URL("..", here).href, rtl = document.documentElement.dir === "rtl", way = rtl ? -1 : 1;
@@ -30,7 +30,7 @@ function live() {
   addEventListener("load", () => setTimeout(() => board.getContext("webgl2", { antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }), 700));
 
   async function wake() {
-    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=fafbb113"), import("./stage.js?v=fafbb113")]), c = board;
+    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=40fa04dd"), import("./stage.js?v=40fa04dd")]), c = board;
     c.id = "world"; c.setAttribute("aria-hidden", "true"); pin.append(c);
     world = new World(here, c); await world.load();
     sill = room.place((e) => { if (e === "key") hero.classList.add("has-key"); }); town = street(pin, state, level);
@@ -73,7 +73,7 @@ function live() {
     if (!on) return;
     requestAnimationFrame(frame); const dt = Math.min((now - (then || now)) / 1000, 0.1); then = now;
     const H = pin.clientHeight, y = -hero.getBoundingClientRect().top;
-    room.walk(clamp(y / (H * 1.05))); state.q = clamp((y - H * 1.02) / (H * 0.95)); state.from = room.lantern; room.hidden = state.q >= 1;
+    room.walk(clamp(y / (H * 1.05))); state.q = clamp((y - H * 1.02) / (H * 0.95)); state.from = room.lantern; room.hidden = !!stage && state.q >= 1;
     const [dx, dy] = room.tick(dt, (now - born) / 1000 - 2.4); room.glow(now, dt);
     if (y > 8 && !begun) { begun = true; engine().catch(() => {}).then(city); }
     if (stage) {
@@ -81,8 +81,8 @@ function live() {
       stage.enter(state.q > 0 ? town : sill); stage.tick(now);
     }
     if (acts[act]) room4(acts[act]);
-    hero.classList.toggle("walking", y > 40); hero.classList.toggle("harbour", y > H * 0.82 && y < H * 1.2); hero.classList.toggle("arrived", state.q > 0.97);
-    if (state.q > 0.97 && act < 0) show(stage?.wins.some((v) => v.lens === 1) ? 1 : 0);
+    hero.classList.toggle("walking", y > 40); hero.classList.toggle("harbour", y > H * 0.82 && y < H * 1.2); hero.classList.toggle("arrived", state.q > 0.9);
+    if (state.q > 0.9 && act < 0) show(stage?.wins.some((v) => v.lens === 1) ? 1 : 0);
   }
   new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { then = 0; requestAnimationFrame(frame); } if (!on && stage) { for (const v of [...stage.wins]) if (v.el) stage.close(v); world.wipe(); } }, { rootMargin: "10% 0px" }).observe(hero);
   addEventListener("resize", () => room.measure());

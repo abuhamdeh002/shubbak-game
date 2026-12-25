@@ -150,6 +150,7 @@ code, kbd, samp, .chapter-num { font-variant-numeric: slashed-zero; }
 .sign.menu-btn { padding: 0; }
 .menu-btn span { width: 18px; height: 13px; border-block: 2px solid currentColor; background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat; }
 .top-wish { font-size: .875rem; min-height: 44px; padding: 6px 14px; }
+.top .top-wish:not(:hover) { border-color: var(--ink); } .top .top-wish { box-shadow: 0 6px 16px -6px oklch(var(--shade-lch) / .5); }   /* on paper it needs an edge */
 .js .top-wish { transition: opacity var(--base), transform var(--base), visibility var(--base); }
 .js .top:not(.past) .top-wish { opacity: 0; visibility: hidden; transform: translateY(-8px); }
 .site-menu {
@@ -198,6 +199,8 @@ code, kbd, samp, .chapter-num { font-variant-numeric: slashed-zero; }
 /* the small pages' first line: the way back, the other language, the one button (ink, on paper) */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .crumbs .btn { margin-inline-start: auto; background: var(--ink); color: var(--bone); border-color: var(--ink); }
+.crumbs ~ h1 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem); margin: 24px 0 .25em; }
+.crumbs ~ h2 { font-size: clamp(1.5rem, 1.3rem + .8vw, 1.875rem); margin: 1.7em 0 .4em; }
 .btn-ink { color: var(--ink); border-color: oklch(var(--ink-lch) / .35); }
 .btn-ink:hover { color: var(--ink); }
 

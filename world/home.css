@@ -53,7 +53,9 @@
 .live .street-still, .js .hero2:not(.still) .street-still { display: none; } .live .act { position: absolute; inset-inline-start: var(--gutter); width: min(41rem, 48vw); top: 9svh; opacity: 0; translate: 0 14px; transition: opacity .12s, translate 0s .12s; pointer-events: none; }
 .live .act.on { opacity: 1; translate: 0; pointer-events: auto; transition: opacity .35s .14s, translate .5s .14s cubic-bezier(.2, .8, .2, 1); }
 .live .act.on > :nth-child(-n + 2) { transition: opacity .2s; } .live .act.on[data-less="1"] > p, .live .act.on[data-less="2"] > :nth-child(-n + 2) { opacity: 0; pointer-events: none; } .live .act > :nth-child(3) { translate: 0 var(--lift, 0px); transition: translate .35s var(--settle); }
-.live .act h2 { font-size: clamp(1.9rem, min(3.5vw, 5.6svh), 3.2rem); margin-bottom: .3em; text-wrap: balance; } .live .act p { font-size: clamp(1.0625rem, 2.5svh, 1.375rem); } .live .act .btn-primary { background: var(--ink); color: var(--bone); }   .live .act .btn { font-size: 1.125rem; padding: .85rem 1.6rem; } .live .act.done button { display: none; }
+.live .act h2 { font-size: clamp(1.9rem, min(3.5vw, 5.6svh), 3.2rem); margin-bottom: .3em; text-wrap: balance; } .live .act p { font-size: clamp(1.0625rem, 2.5svh, 1.375rem); text-wrap: balance; } .live .act .btn-primary { background: var(--ink); color: var(--bone); }   .live .act .btn { font-size: 1.125rem; padding: .85rem 1.6rem; } .live .act.done button { display: none; }
+/* the street is still on its way, or never comes: his words stand on dark Jaffa, so they are light, and no button is dead */
+.live:not(.awake) .act :is(h2, p) { color: var(--bone); text-shadow: 0 1px 12px oklch(var(--shade-lch)), 0 0 3px oklch(var(--shade-lch)); } .live.still .act button { display: none; }
 .live .act .cta { justify-content: start; } .live .act:last-of-type .btn-primary { font-size: 1.25rem; padding: .75em 1.6em; } .act .soon { color: inherit; margin: 0 !important; }
 .hole { position: absolute; left: 0; top: 0; z-index: 5; cursor: grab; touch-action: none; outline-offset: 4px; }
 @media (max-aspect-ratio: 17/20) {
