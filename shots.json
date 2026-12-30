@@ -133,15 +133,15 @@
  },
  "assets/02_dawn.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "991b353",
   "date": "2026-12-30",
-  "sha1": "7eb19fa7b014"
+  "sha1": "693e9e26b316"
  },
  "assets/02_dawn.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "991b353",
   "date": "2026-12-30",
-  "sha1": "084ff2be4106"
+  "sha1": "0f5f59f997c3"
  },
  "assets/03_key.jpg": {
   "lang": "en",
@@ -181,15 +181,15 @@
  },
  "assets/06_haifa.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "991b353",
   "date": "2026-12-30",
-  "sha1": "494bc201ac5b"
+  "sha1": "ccd7a2531bae"
  },
  "assets/06_haifa.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "991b353",
   "date": "2026-12-30",
-  "sha1": "7b23a9ebe52e"
+  "sha1": "331a5f0ad181"
  },
  "assets/07_bethlehem.jpg": {
   "lang": "en",
