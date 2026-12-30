@@ -100,6 +100,7 @@ async function cloth(book) {
 }
 
 /* ---------- a flag or a language: she hands you her postcard in it ---------- */
+let birds = null;                                         // the flags as birds (flock.js), once the wall is near
 function cards() {
   const box = $(".postcard"), flags = $(".flags"), langs = [...document.querySelectorAll(".langs button")]; if (!box) return; const tip = $("img", box).dataset.alt, count = new Map(); let want = 0;
   async function hand(b) {
@@ -107,7 +108,7 @@ function cards() {
     try { await img.decode(); } catch (e) { console.warn("That postcard did not come:", e.message); return; } if (mine !== want) return;
     img.className = "new"; img.style.setProperty("--tilt", (Math.random() * 4 - 2).toFixed(2) + "deg"); for (const o of box.children) o.alt = ""; box.append(img); while (box.children.length > 3) box.firstElementChild.remove();
   }
-  flags.addEventListener("click", ({ target: li }) => { if (!li.dataset.l) return; const all = li.dataset.l.split(" ").map((i) => langs[i]).filter((b) => b.dataset.card), n = count.get(li) ?? 0; if (li.dataset.c) all.sort((a, b) => (b.dataset.card === li.dataset.c) - (a.dataset.card === li.dataset.c)); count.set(li, n + 1); $(".mine", flags)?.classList.remove("mine"); li.classList.add("mine"); hand(all[n % all.length]); });   // tap again for its next language
+  flags.addEventListener("click", ({ target: li }) => { if (!li.dataset.l) return; const all = li.dataset.l.split(" ").map((i) => langs[i]).filter((b) => b.dataset.card), n = count.get(li) ?? 0; if (li.dataset.c) all.sort((a, b) => (b.dataset.card === li.dataset.c) - (a.dataset.card === li.dataset.c)); count.set(li, n + 1); $(".mine", flags)?.classList.remove("mine"); li.classList.add("mine"); birds?.home(); (birds?.carry(li) ?? Promise.resolve()).then(() => hand(all[n % all.length])); });   // tap again for its next language
   for (const b of langs) b.addEventListener("click", () => hand(b));
 }
 
@@ -115,6 +116,13 @@ sing(); cards();
 if (wall) addEventListener("scroll", () => $(".flags").firstElementChild.classList.add("up"), { once: true, passive: true });      // the first scroll fetches the sheet of flags, so nobody meets grey boxes
 if (wall) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); const all = [...$(".flags").children];      // they are drawn when they are near, a row at a time
   (function row() { for (const li of all.splice(0, 24)) li.classList.add("up"); if (all.length) requestAnimationFrame(row); })(); }, { rootMargin: "1600px 0px" }).observe(wall);
+if (wall && !calm) new IntersectionObserver(async ([e], io) => {      // every flag is a bird: they fly once by themselves when the wall is met, and again when asked
+  if (!e.isIntersecting) return; io.disconnect(); const ul = $(".flags"), b = $(".fly", wall), word = b.textContent, still = matchMedia("(prefers-reduced-motion: reduce)"); b.hidden = false;
+  try { const { flock } = await import("./flock.js?v=245d0c84"); birds = flock(ul, root, { rtl, card: $(".postcard"), onstate: (up) => { b.textContent = up ? b.dataset.home : word; } }); if (!birds) throw new Error("no WebGL 2"); await birds.prepare(); }
+  catch (x) { console.warn("The flags stay on the wall:", x.message); birds = null; b.hidden = true; return; }
+  let met = still.matches, wait = 0; b.addEventListener("click", () => { met = true; if (birds.flying) birds.home(); else birds.fly(); }); ul.addEventListener("click", () => { met = true; });
+  new IntersectionObserver(([v], o) => { clearTimeout(wait); if (met) return o.disconnect(); if (v.intersectionRect.height > innerHeight * 0.55) wait = setTimeout(() => { if (!met) { met = true; birds.fly(); } }, 700); }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(ul);
+}, { rootMargin: "1200px 0px" }).observe(wall);
 const book = $(".book"); if (book) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); cloth(book).catch((x) => { console.warn("The still cloth stays:", x.message); book.classList.add("book-off"); }); } }, { rootMargin: "900px 0px" }).observe(book);
 lay(); addEventListener("scroll", ask, { passive: true }); new ResizeObserver(lay).observe(document.body); document.fonts?.ready.then(lay);
 

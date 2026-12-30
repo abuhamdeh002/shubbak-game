@@ -1,8 +1,8 @@
 // The stage: one level, pinned to the visitor's screen. The page shows today. Every window they open, a real one of their
 // browser or one on the page, is a hole onto that same level, at the place where the window lies.
-import { NOW, PAST, ALL, TITLE, DOOR } from "./world.js?v=d493a7f3";
-import { Boy, owned } from "./boy.js?v=d493a7f3";
-import { settle } from "./life.js?v=d493a7f3";
+import { NOW, PAST, ALL, TITLE, DOOR } from "./world.js?v=245d0c84";
+import { Boy, owned } from "./boy.js?v=245d0c84";
+import { settle } from "./life.js?v=245d0c84";
 
 export const NAMES = ["now", "past", "night"];
 const THEN = 2, DARK = 4;            // masks: solid only in the past, only at night

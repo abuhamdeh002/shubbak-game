@@ -51,7 +51,9 @@
 .js .postcard .new { animation: hand .5s var(--settle); } @keyframes hand { from { translate: var(--from); rotate: 3deg; scale: 1.02; } }
 .flagwall .flags { --w: calc((min(100vw, 1400px) - 112px) * .47 / 16); display: grid; grid-template-columns: repeat(auto-fill, var(--w)); justify-content: space-between; gap: 9px 6px; }
 .flagwall .flags li { cursor: pointer; } .js .flags li:not(.up) { background-image: none; }
-.flagwall .langs { margin-top: 18px; } .flagwall .note { margin: 0; font-size: .875rem; color: var(--ink-soft); }
+.flags li.away { background-image: none !important; box-shadow: inset 0 0 0 1px oklch(var(--ink-lch) / .13); transition: none; }      /* out flying: its place is kept */
+.flock { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; } .flock.under { z-index: 1; }
+.flagwall .fly[hidden] { display: none; } .flagwall .fly { margin-top: 20px; color: var(--ink); border-color: oklch(var(--ink-lch) / .4); } .flagwall .langs { margin-top: 18px; } .flagwall .note { margin: 0; font-size: .875rem; color: var(--ink-soft); }
 
 /* ---------- Jaffa, edge to edge ---------- */
 .jaffa { container-type: inline-size; background: var(--night); color: var(--bone); padding: 0; overflow: clip; --jh: max(56.25cqw, 620px); --bw: max(100cqw, calc(var(--jh) * 16 / 9)); }
