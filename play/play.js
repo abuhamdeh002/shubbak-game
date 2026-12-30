@@ -85,7 +85,10 @@
     const counted = r.body.pipeThrough(new TransformStream({ transform(part, out) { got[name] += part.length; progress(); out.enqueue(part); } }));
     return new Response(counted.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": TYPES[name] } });
   };
+  let heard = 0;   // when the last bytes came
+  const QUIET = 20000;
   function progress() {
+    heard = performance.now();
     const all = +stage.dataset.bytes, n = Math.min(all, Object.values(got).reduce((a, b) => a + b, 0)), p = 100 * n / all;
     thread.style.setProperty("--p", p.toFixed(1));
     thread.ariaValueNow = Math.round(p);
@@ -103,6 +106,10 @@
       ? "#version 300 es\nvoid main() { gl_Position = vec4(0.0); }" : "#version 300 es\nprecision mediump float;\nout vec4 c;\nvoid main() { c = vec4(0.0); }");
     go("loading");
     progress();
+    const wait = setInterval(() => {   // a line that goes dead closes nothing: without this the thread would stand still for ever
+      if (!is("loading") || +thread.ariaValueNow >= 100) clearInterval(wait);
+      else if (performance.now() - heard > QUIET) { clearInterval(wait); fail("load"); }
+    }, 1000);
     fit();
     [canvas.width, canvas.height] = size;
     try {

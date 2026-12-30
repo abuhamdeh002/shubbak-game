@@ -159,11 +159,12 @@ document.getElementById("dream").addEventListener("click", (e) => {
   dream = !dream; e.currentTarget.setAttribute("aria-pressed", String(dream));
   e.currentTarget.textContent = dream ? SAY.tonight : SAY.every; redraw();
 });
-let filmOn = !calm && !/w=\d/.test(location.hash) && !sessionStorage.getItem("film");
+const seen = (v) => { try { return v ? sessionStorage.setItem("film", v) : sessionStorage.getItem("film"); } catch { return null; } };   // a browser that blocks all cookies throws here
+let filmOn = !calm && !/w=\d/.test(location.hash) && !seen();
 const trip = { want: 0, at: 0, end: 0 };   // seconds: where the scroll asks to be, where the eased camera is, where the film hands over
 function endFilm() {
   if (!filmOn) return;
-  filmOn = false; sessionStorage.setItem("film", "1"); intro.classList.add("gone"); document.body.classList.remove("film");
+  filmOn = false; seen("1"); intro.classList.add("gone"); document.body.classList.remove("film");
   setTimeout(() => { URL.revokeObjectURL(film.src); intro.remove(); }, 1300);
 }
 function travel(dt) {
