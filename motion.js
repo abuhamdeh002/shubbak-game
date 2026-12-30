@@ -146,22 +146,23 @@
     rest();
   }
 
-  /* ---------- 15. Relight Jaffa: the lamp uncovers the lit city ---------- */
+  /* ---------- 15. Relight Jaffa: he sails past with the lamp, and the city lights behind him ---------- */
   function relight() {
     var box = document.querySelector(".compare"), lamp = box && box.querySelector("input");
     if (!lamp) return;
-    var T = 120 / 2, count = box.querySelector(".lit b"), city = null, seen = false, loading = false, cv = cityCanvas;
+    var boat = box.querySelector(".boat"), T, count = box.querySelector(".lit b"), city = null, seen = false, loading = false, was = +lamp.value, cv = cityCanvas;
     function ease(k) { k = clamp(k); return k * k * (3 - 2 * k); }
-    function set() {   // the picture can be wider than the screen: the lamp runs over what is seen of it
+    function set() {   // the picture can be wider than the screen: the boat runs over what is seen of it
+      T = boat.offsetWidth / 2 + 8;   // half of --thumb
       var half = (lamp.offsetWidth - 2 * T) * lamp.value / 100, w = box.offsetWidth;
       var p = (rtl ? w - (lamp.offsetLeft + lamp.offsetWidth - T - half) : lamp.offsetLeft + T + half) / w * 100, v = lamp.value / 100, at = p * 16.8 - 40;
       // the ends of the city can lie past the screen's edge: from the one end none is lit, at the other all are
       at = -60 + (at + 60) * ease(v / 0.15); at += (1660 - at) * ease((v - 0.8) / 0.2);
       box.style.setProperty("--p", p);
       if (city && count) { var x = (rtl ? 100 - p : p) / 100 * w, lo = lamp.offsetLeft + T, e = count.parentNode.offsetWidth / 2 + 10; box.style.setProperty("--n", clamp(x, lo + e, lo + lamp.offsetWidth - 2 * T - e) + "px"); var n = city.slots.filter(function (s) { return at - (rtl ? 1600 - s[0] : s[0]) >= 20; }).length; count.textContent = [n, city.slots.length].map(function (v) { return rtl ? v.toLocaleString("ar-EG") : v; }).join(" / "); }
-      if (city && cv.parentNode === box) city.aim(function (s) { return clamp((at - (rtl ? 1600 - s[0] : s[0])) / 40); });   // each window catches as the lamp passes it, and lays its stitch on the water
+      if (city && cv.parentNode === box) city.aim(function (s) { return clamp((at - (rtl ? 1600 - s[0] : s[0])) / 40); });   // each window catches as he passes it, and lays its stitch on the water
     }
-    lamp.addEventListener("input", function () { box.classList.add("touched"); set(); }); addEventListener("resize", set);
+    lamp.addEventListener("input", function () { box.classList.add("touched"); if (Math.abs(lamp.value - was) >= 1) { box.style.setProperty("--face", (lamp.value > was) === rtl ? -1 : 1); was = +lamp.value; } set(); });   // the bow turns the way he goes addEventListener("resize", set);
     set();   // a reload can keep the old value
     if (!motion || !("IntersectionObserver" in window)) return;   // the two stills stay
     function frame(t) {
