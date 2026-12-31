@@ -159,10 +159,11 @@
       // the ends of the city can lie past the screen's edge: from the one end none is lit, at the other all are
       at = -60 + (at + 60) * ease(v / 0.15); at += (1660 - at) * ease((v - 0.8) / 0.2);
       box.style.setProperty("--p", p);
-      if (city && count) { var x = (rtl ? 100 - p : p) / 100 * w, lo = lamp.offsetLeft + T, e = count.parentNode.offsetWidth / 2 + 10; box.style.setProperty("--n", clamp(x, lo + e, lo + lamp.offsetWidth - 2 * T - e) + "px"); var n = city.slots.filter(function (s) { return at - (rtl ? 1600 - s[0] : s[0]) >= 20; }).length; count.textContent = [n, city.slots.length].map(function (v) { return rtl ? v.toLocaleString("ar-EG") : v; }).join(" / "); }
+      if (city && count) { var n = city.slots.filter(function (s) { return at - (rtl ? 1600 - s[0] : s[0]) >= 20; }).length; count.textContent = [n, city.slots.length].map(function (v) { return rtl ? v.toLocaleString("ar-EG") : v; }).join(" / "); var x = (rtl ? 100 - p : p) / 100 * w, lo = lamp.offsetLeft, e = Math.min(count.parentNode.offsetWidth / 2 + 10, lamp.offsetWidth / 2); box.style.setProperty("--n", clamp(x, lo + e, lo + lamp.offsetWidth - e) + "px"); }
       if (city && cv.parentNode === box) city.aim(function (s) { return clamp((at - (rtl ? 1600 - s[0] : s[0])) / 40); });   // each window catches as he passes it, and lays its stitch on the water
     }
-    lamp.addEventListener("input", function () { box.classList.add("touched"); if (Math.abs(lamp.value - was) >= 1) { box.style.setProperty("--face", (lamp.value > was) === rtl ? -1 : 1); was = +lamp.value; } set(); });   // the bow turns the way he goes addEventListener("resize", set);
+    lamp.addEventListener("input", function () { box.classList.add("touched"); if (Math.abs(lamp.value - was) >= 1) { box.style.setProperty("--face", (lamp.value > was) === rtl ? -1 : 1); was = +lamp.value; } set(); });   // the bow turns the way he goes
+    addEventListener("resize", set); if (count && window.ResizeObserver) new ResizeObserver(set).observe(count.parentNode);   // the count grows with its number and with the reader's text size
     set();   // a reload can keep the old value
     if (!motion || !("IntersectionObserver" in window)) return;   // the two stills stay
     function frame(t) {

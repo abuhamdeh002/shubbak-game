@@ -1,6 +1,6 @@
 // The front page's director. The words, the wall and the still city are plain HTML; this brings them to life, the light things first:
 // at once the shutters and the hand on the window; with the first touch, scroll or quiet moment the game's own world and the live city.
-import { Room, street } from "./home.js?v=5881c5cd";
+import { Room, street } from "./home.js?v=8ea48e69";
 
 const $ = (q, el = document) => el.querySelector(q), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const hero = $(".hero2"), here = new URL(".", import.meta.url).href, root = new URL("..", here).href, rtl = document.documentElement.dir === "rtl", way = rtl ? -1 : 1;
@@ -30,7 +30,7 @@ function live() {
   addEventListener("load", () => setTimeout(() => board.getContext("webgl2", { antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }), 700));
 
   async function wake() {
-    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=5881c5cd"), import("./stage.js?v=5881c5cd")]), c = board;
+    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=8ea48e69"), import("./stage.js?v=8ea48e69")]), c = board;
     c.id = "world"; c.setAttribute("aria-hidden", "true"); pin.append(c);
     world = new World(here, c); await world.load();
     sill = room.place((e) => { if (e === "key") hero.classList.add("has-key"); }); town = street(pin, state, level);
@@ -88,7 +88,7 @@ function live() {
   new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { then = 0; requestAnimationFrame(frame); } if (!on && stage) { for (const v of [...stage.wins]) if (v.el) stage.close(v); world.wipe(); } }, { rootMargin: "10% 0px" }).observe(hero);
   addEventListener("resize", () => room.measure());
   const soon = window.requestIdleCallback ?? ((f) => setTimeout(f, 900)), lean = navigator.connection?.saveData || !fine.matches;
-  if (!lean) setTimeout(() => import("./warm.js?v=5881c5cd").then((m) => m.warm(hero.querySelector('img[src*=".webp"]').currentSrc)).catch((e) => console.warn("Not warmed:", e.message)), 2600);   // once the opening has played
+  if (!lean) setTimeout(() => import("./warm.js?v=8ea48e69").then((m) => m.warm(hero.querySelector('img[src*=".webp"]').currentSrc)).catch((e) => console.warn("Not warmed:", e.message)), 2600);   // once the opening has played
   for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { engine().catch(() => {}).then(city); }, { once: true, passive: true });
   if (!lean) addEventListener("load", () => soon(() => { engine().catch(() => {}).then(city); }));
   if (!lean && document.readyState === "complete") soon(() => { engine().catch(() => {}).then(city); });

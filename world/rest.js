@@ -118,7 +118,7 @@ if (wall) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return;
   (function row() { for (const li of all.splice(0, 24)) li.classList.add("up"); if (all.length) requestAnimationFrame(row); })(); }, { rootMargin: "1600px 0px" }).observe(wall);
 if (wall && !calm) new IntersectionObserver(async ([e], io) => {      // every flag is a bird: they fly once by themselves when the wall is met, and again when asked
   if (!e.isIntersecting) return; io.disconnect(); const ul = $(".flags"), b = $(".fly", wall), word = b.textContent, still = matchMedia("(prefers-reduced-motion: reduce)"); b.hidden = false;
-  try { const { flock } = await import("./flock.js?v=5881c5cd"); birds = flock(ul, root, { rtl, card: $(".postcard"), onstate: (up) => { b.textContent = up ? b.dataset.home : word; } }); if (!birds) throw new Error("no WebGL 2"); await birds.prepare(); }
+  try { const { flock } = await import("./flock.js?v=8ea48e69"); birds = flock(ul, root, { rtl, card: $(".postcard"), onstate: (up) => { b.textContent = up ? b.dataset.home : word; } }); if (!birds) throw new Error("no WebGL 2"); await birds.prepare(); }
   catch (x) { console.warn("The flags stay on the wall:", x.message); birds = null; b.hidden = true; return; }
   let met = still.matches, wait = 0; b.addEventListener("click", () => { met = true; if (birds.flying) birds.home(); else birds.fly(); }); ul.addEventListener("click", () => { met = true; });
   new IntersectionObserver(([v], o) => { clearTimeout(wait); if (met) return o.disconnect(); if (v.intersectionRect.height > innerHeight * 0.55) wait = setTimeout(() => { if (!met) { met = true; birds.fly(); } }, 700); }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(ul);
@@ -128,3 +128,12 @@ lay(); addEventListener("scroll", ask, { passive: true }); new ResizeObserver(la
 
 // "Take the key.": the key on the thread is the button too, for whoever takes the words at their word
 if (last) $(".last-key", last).addEventListener("click", () => $(".cta .btn", last).click());
+/* ---------- the end: the windows of the road come home ---------- */
+if (last && !calm && !matchMedia("(prefers-reduced-motion: reduce)").matches) new IntersectionObserver(async ([e], io) => {
+  if (!e.isIntersecting) return; io.disconnect(); const seen = () => { const r = last.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+  try {
+    const { comehome } = await import("./comehome.js?v=8ea48e69"), places = [...document.querySelectorAll(".road .place")].map((p) => ({ name: $("h3", p).textContent, src: $(".was img", p).currentSrc || $(".was img", p).src }));
+    const home = await comehome(last, root, places, { rtl, late: seen }); if (!home) return;
+    new IntersectionObserver(([v]) => { if (v.intersectionRect.height > innerHeight * 0.6) home.play(); else if (!v.isIntersecting) home.rest(); }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(last);
+  } catch (x) { console.warn("The last window is there already:", x.message); }
+}, { rootMargin: "4200px 0px" }).observe(last);

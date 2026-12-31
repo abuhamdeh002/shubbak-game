@@ -75,6 +75,7 @@
 .last h2 { font-size: clamp(3rem, 6.6vw, 6rem); margin: 0 0 .1em; } .last .lede { font-size: clamp(1.25rem, 2vw, 1.75rem); } .last .cta { flex-direction: column; align-items: start; } .last .cta .btn { font-size: min(1.375rem, 5.2vw); padding: 1.1rem min(2.4rem, 6vw); }
 .last .scene-view { container-type: size; --k: max(100cqw / 1600, 100cqh / 900); }
 .last .scene-view .home-him { inset: auto; width: calc(84 * var(--k)); height: calc(114.2 * var(--k)); left: calc(50cqw + (1076 - 800 - 42) * var(--k)); top: calc(50cqh + (706 - 450 - 114) * var(--k)); object-fit: fill; filter: brightness(.82) saturate(.9); }
+.last .scene-view .comehome { object-fit: fill; } .last .scene-view .home-him { z-index: 1; } .last.coming .home-him { opacity: 0; } .last.sits .home-him { opacity: 1; transition: opacity .3s; }      /* comehome.js: he sits down when he is home */
 [dir="rtl"] .last .scene-view .home-him { left: calc(50cqw - (1076 - 800 + 42) * var(--k)); transform: scaleX(-1); }
 .print { background: #1a1b2c; color: var(--bone); --red: var(--lamp); --accent: var(--lamp); padding: 60px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))) 44px; }
 .print h2 { font-size: 1.5rem; margin: 0 0 6px; } .print .facts { grid-template-columns: repeat(3, 1fr); gap: 0 clamp(28px, 4vw, 56px); } .print .facts li:nth-child(n) { grid-column: auto; border: 0; }
@@ -105,6 +106,9 @@
 @media (max-width: 900px) { .jaffa { flex-direction: column; padding-bottom: 28px; } .jaffa-words { display: contents; } .jaffa-words > * { margin-inline: var(--gutter); position: relative; z-index: 2; } .jaffa-words h2 { order: -1; } .jaffa-words > :is(h2, p) { margin-inline: 0; padding-inline: var(--gutter); } .jaffa-words p { margin-top: 18px; margin-bottom: 0; } .jaffa-words .btn { margin-top: 20px; align-self: start; } }
 @media (max-width: 640px) { .flagwall .flags { --w: 34px; gap: 9px 6px; } .motifs { grid-template-columns: repeat(5, 1fr); } .last .cta { flex-direction: column; align-items: center; } .last-key { display: block; height: 15svh; margin: 0 auto 14px; } .last .lede { margin-bottom: 14px; } .print > .facts a { text-decoration-thickness: 2px; } }
 @media (max-aspect-ratio: 17/20) {
+  .last .cta { align-items: center; } .last-key { display: block; margin-inline: auto; }
+  @media (max-width: 640px) { .last .scene-stage { min-height: max(100svh, 760px); } .last .wrap { padding-top: 44px; } .last-key { height: 108px; } }      /* a short phone: the room gets taller, so the words end above the arch */
+  @media (min-width: 641px) { .last .scene-stage { min-height: max(100svh, 146vw); } .last .wrap { padding-top: 3svh; } .last-key { height: 17svh; margin-bottom: 14px; } .last .lede { margin-bottom: 14px; } }      /* a tablet held upright: the words end above the arch */
   .last .scene-view { --k: max(100cqw / 720, 100cqh / 1280); }
   .last .scene-view .home-him, [dir="rtl"] .last .scene-view .home-him { width: calc(76 * var(--k)); height: calc(103.4 * var(--k)); left: calc(50cqw - 38 * var(--k)); top: calc(100cqh - (1280 - 1136 + 103) * var(--k)); }
 }
