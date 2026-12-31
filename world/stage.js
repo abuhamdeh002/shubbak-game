@@ -1,8 +1,8 @@
 // The stage: one level, pinned to the visitor's screen. The page shows today. Every window they open, a real one of their
 // browser or one on the page, is a hole onto that same level, at the place where the window lies.
-import { NOW, PAST, ALL, TITLE, DOOR } from "./world.js?v=245d0c84";
-import { Boy, owned } from "./boy.js?v=245d0c84";
-import { settle } from "./life.js?v=245d0c84";
+import { NOW, PAST, ALL, TITLE, DOOR } from "./world.js?v=5881c5cd";
+import { Boy, owned } from "./boy.js?v=5881c5cd";
+import { settle } from "./life.js?v=5881c5cd";
 
 export const NAMES = ["now", "past", "night"];
 const THEN = 2, DARK = 4;            // masks: solid only in the past, only at night
@@ -164,9 +164,9 @@ export class Stage {
         w.addEventListener("focus", () => this.#top(v)); w.addEventListener("pointermove", (e) => this.#calibrate(e, w), { passive: true }); w.addEventListener("pointerdown", (e) => this.#calibrate(e, w), { passive: true });
         this.say("ready", v);
       }
-      // some browsers open a tab, or a window as large as they like: ask once for the right size, else the window goes on the page
+      // some browsers open a tab, or a window as large as they like, or hide where it stands: ask once, else the window goes on the page
       if (!v.sized) {
-        const { s } = this.lv, z = this.zoom, big = w.innerWidth > v.w * s * 1.4 || w.innerHeight > v.h * s * 1.5;
+        const { s } = this.lv, z = this.zoom, hides = w.outerHeight - w.innerHeight * z < 16, big = hides || w.innerWidth > v.w * s * 1.4 || w.innerHeight > v.h * s * 1.5;      // no frame at all: this browser does not tell where its windows stand
         if (!big && (!v.early || v.asked)) v.sized = true;
         else if (now - v.born > 900) { w.close(); this.say("blocked"); this.wins.splice(this.wins.indexOf(v), 1, this.#paper(v.lens)); return true; }
         else { if (!v.asked && now - v.born > 250) { v.asked = true; const [l, t] = v.spot; w.resizeTo(v.w * s * z + w.outerWidth - w.innerWidth * z, v.h * s * z + w.outerHeight - w.innerHeight * z); w.moveTo(l, t); } return true; }

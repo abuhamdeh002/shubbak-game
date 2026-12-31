@@ -1,242 +1,242 @@
 {
  "assets/road/bethlehem-past.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "19cb6c9278c3"
+  "sha1": "eea1278f8aae"
  },
  "assets/road/bethlehem-past-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "b351b189fa29"
+  "sha1": "4cfc14a796f4"
  },
  "assets/road/bethlehem-now.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "1e06103efd9d"
+  "sha1": "322cba8fb636"
  },
  "assets/road/bethlehem-now-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "468b72cb4c86"
+  "sha1": "6c85e2232632"
  },
  "assets/road/key-past.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "cdd59020e1b3"
+  "sha1": "2b8a219d6cbd"
  },
  "assets/road/key-past-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "93f9e8cfd621"
+  "sha1": "79610a17f71b"
  },
  "assets/road/key-now.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "de3d8adfbb9f"
+  "sha1": "0a37738caa08"
  },
  "assets/road/key-now-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "b1f76a549982"
+  "sha1": "7ff2aadfaba8"
  },
  "assets/road/sumud-past.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "de413469beeb"
+  "sha1": "54bffaf5dd3c"
  },
  "assets/road/sumud-past-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "acb068d079c8"
+  "sha1": "cc42548a31cf"
  },
  "assets/road/sumud-now.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "0d74c6781f14"
+  "sha1": "69fc6fe79e1f"
  },
  "assets/road/sumud-now-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "c59dd913a5fc"
+  "sha1": "5e99366dbca7"
  },
  "assets/road/lydd-past.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "2678cc508dbb"
+  "sha1": "41cd6086e6e8"
  },
  "assets/road/lydd-past-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "382b5f14d8d7"
+  "sha1": "0134a3803983"
  },
  "assets/road/lydd-now.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "5c10a3c89a38"
+  "sha1": "565070ea50ec"
  },
  "assets/road/lydd-now-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "10b6f5adba2a"
+  "sha1": "ec453b3f8893"
  },
  "assets/road/gaza-past.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "e346ac2703b5"
+  "sha1": "882381b1ebf1"
  },
  "assets/road/gaza-past-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "b4cb66a46386"
+  "sha1": "9b0221f112ad"
  },
  "assets/road/gaza-now.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "00d8e2151f6c"
+  "sha1": "1a451294f7f1"
  },
  "assets/road/gaza-now-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "9c8249b86efa"
+  "sha1": "1093cb763a66"
  },
  "assets/01_shubbak.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "9c6e38711c30"
+  "sha1": "f5f705496414"
  },
  "assets/01_shubbak.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "344bd019e072"
+  "sha1": "51025ebd73a7"
  },
  "assets/02_dawn.jpg": {
   "lang": "en",
-  "build": "991b353",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "693e9e26b316"
+  "sha1": "0cf039dafb1a"
  },
  "assets/02_dawn.ar.jpg": {
   "lang": "ar",
-  "build": "991b353",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "0f5f59f997c3"
+  "sha1": "616bd3dc356b"
  },
  "assets/03_key.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "ab68bd1a343c"
+  "sha1": "b7c076687e13"
  },
  "assets/03_key.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "d19f5022803a"
+  "sha1": "72975635641f"
  },
  "assets/04_sumud.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "6ad3398707ca"
+  "sha1": "d73bc7035ecc"
  },
  "assets/04_sumud.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "9a85e877a07e"
+  "sha1": "5f73e37e66ab"
  },
  "assets/05_gaza.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "167f2dc48fec"
+  "sha1": "53d2917bdc11"
  },
  "assets/05_gaza.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "e0eb5074dce8"
+  "sha1": "72b9a7ec34e0"
  },
  "assets/06_haifa.jpg": {
   "lang": "en",
-  "build": "991b353",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "ccd7a2531bae"
+  "sha1": "50037a22bbc5"
  },
  "assets/06_haifa.ar.jpg": {
   "lang": "ar",
-  "build": "991b353",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "331a5f0ad181"
+  "sha1": "a0aa83c6fe6a"
  },
  "assets/07_bethlehem.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "bef25d3e22e5"
+  "sha1": "97c7bdd47021"
  },
  "assets/07_bethlehem.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "a3ff3e9b7e71"
+  "sha1": "b24299b3affe"
  },
  "assets/08_lydd.jpg": {
   "lang": "en",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "4b4b264b3c93"
+  "sha1": "1487edb0db8e"
  },
  "assets/08_lydd.ar.jpg": {
   "lang": "ar",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "43a23e2173d6"
+  "sha1": "b11b81f08e19"
  },
  "assets/road/jaffa-past.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "ed97b9e448ba"
+  "sha1": "fe2486f8fbe9"
  },
  "assets/road/jaffa-past-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "6daad0420157"
+  "sha1": "751dc7964b3e"
  },
  "assets/road/jaffa-now.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "8328cf71b649"
+  "sha1": "075689d3348b"
  },
  "assets/road/jaffa-now-s.webp": {
   "lang": "any",
-  "build": "8aadb6d",
+  "build": "cd6eab6",
   "date": "2026-12-30",
-  "sha1": "0fd1612e4e4f"
+  "sha1": "c3167e701d6b"
  }
 }

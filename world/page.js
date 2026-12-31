@@ -1,6 +1,6 @@
 // The front page's director. The words, the wall and the still city are plain HTML; this brings them to life, the light things first:
 // at once the shutters and the hand on the window; with the first touch, scroll or quiet moment the game's own world and the live city.
-import { Room, street } from "./home.js?v=245d0c84";
+import { Room, street } from "./home.js?v=5881c5cd";
 
 const $ = (q, el = document) => el.querySelector(q), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const hero = $(".hero2"), here = new URL(".", import.meta.url).href, root = new URL("..", here).href, rtl = document.documentElement.dir === "rtl", way = rtl ? -1 : 1;
@@ -30,7 +30,7 @@ function live() {
   addEventListener("load", () => setTimeout(() => board.getContext("webgl2", { antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }), 700));
 
   async function wake() {
-    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=245d0c84"), import("./stage.js?v=245d0c84")]), c = board;
+    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=5881c5cd"), import("./stage.js?v=5881c5cd")]), c = board;
     c.id = "world"; c.setAttribute("aria-hidden", "true"); pin.append(c);
     world = new World(here, c); await world.load();
     sill = room.place((e) => { if (e === "key") hero.classList.add("has-key"); }); town = street(pin, state, level);
@@ -51,9 +51,10 @@ function live() {
 
   /** A click opens a real window of the browser if it lets us. It must happen inside the click, so the engine had better be there. */
   async function open(lens) {
-    let early = null; const real = fine.matches;
+    let early = null; const real = fine.matches && outerHeight - innerHeight > 16;      // Brave and others hide where a window stands: they say it has no frame. Theirs opens on the page, or it would look onto the wrong place
     if (!stage && real) try { early = window.open(`${root}${["", "past", "night"][lens]}.html`, "shubbak-" + ["", "past", "night"][lens], `popup,width=420,height=340,left=${Math.round(screenX + room.home[0])},top=${Math.round(screenY + room.home[1])}`); } catch { /* blocked */ }
     try { await engine(); } catch { early?.close(); location.hash = "try"; return; }
+    stage.enter(state.q > 0 ? town : sill);                   // woken by this very click, it still stands at the opening window
     if (stage.place === sill) sill.wake(stage);
     stage.show(lens, real, early);
   }
@@ -87,6 +88,7 @@ function live() {
   new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { then = 0; requestAnimationFrame(frame); } if (!on && stage) { for (const v of [...stage.wins]) if (v.el) stage.close(v); world.wipe(); } }, { rootMargin: "10% 0px" }).observe(hero);
   addEventListener("resize", () => room.measure());
   const soon = window.requestIdleCallback ?? ((f) => setTimeout(f, 900)), lean = navigator.connection?.saveData || !fine.matches;
+  if (!lean) setTimeout(() => import("./warm.js?v=5881c5cd").then((m) => m.warm(hero.querySelector('img[src*=".webp"]').currentSrc)).catch((e) => console.warn("Not warmed:", e.message)), 2600);   // once the opening has played
   for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { engine().catch(() => {}).then(city); }, { once: true, passive: true });
   if (!lean) addEventListener("load", () => soon(() => { engine().catch(() => {}).then(city); }));
   if (!lean && document.readyState === "complete") soon(() => { engine().catch(() => {}).then(city); });
