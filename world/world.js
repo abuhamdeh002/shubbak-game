@@ -1,8 +1,8 @@
 // The world of the game, seen through any number of windows. The picture comes from the game's own shaders
 // (shaders.js, made by tools/site_shaders.mjs) and its own drawings (tools/site_art.py). A window is only a hole:
 // draw() is told where a window is and what time it shows, and paints that piece of the one world.
-import SHADERS from "./shaders.js?v=17a20547";
-import { live } from "./life.js?v=17a20547";
+import SHADERS from "./shaders.js?v=41a868b2";
+import { live } from "./life.js?v=41a868b2";
 
 export const NOW = 0, PAST = 1, NIGHT = 2, ALL = 7;
 const STILL = ["scenery", "war", "sea", "sea_past", "years", "shut", "lens_edge", "dot_strength", "angle_deg", "cell"];   // values of the city's shader that the website never changes

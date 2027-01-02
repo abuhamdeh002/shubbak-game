@@ -107,10 +107,10 @@ void main() {
   const lit = (h, count) => (count.of ? count.of(h) : Math.min(EACH, Math.max(0, count - FIRST - h * EACH)));
   /** The land as light (its square root, by half) over clear sky, for a base view { k, x, y } of the picture. Painted again only when something changed. */
   function draw(base, cam, count, w, h) {
-    const key = [base.k, base.x, base.y, cam.x, cam.y, cam.z, cam.to, cam.from, count.key ?? Math.floor(count), w, h].join(); if (key === painted && !dirty) return; painted = key; dirty = false;
+    const key = [base.k, base.x, base.y, cam.x, cam.y, cam.z, cam.to, cam.from, cam.hide, count.key ?? Math.floor(count), w, h].join(); if (key === painted && !dirty) return; painted = key; dirty = false;
     const x0 = -base.x / base.k, x1 = (w - base.x) / base.k, y0 = -base.y / base.k, y1 = (h - base.y) / base.k, big = [], seen = [];
     for (let i = 0; i < N; i++) {                             // near ones first: the ground before a near hill hides what stands lower behind it
-      const b = box(i, cam); if (!b || b[0] > x1 || b[0] + 1600 * b[2] < x0 || b[1] > y1 || b[1] + 900 * b[2] < y0) continue;
+      if (cam.hide === i + 1) continue; const b = box(i, cam); if (!b || b[0] > x1 || b[0] + 1600 * b[2] < x0 || b[1] > y1 || b[1] + 900 * b[2] < y0) continue;
       const foot = b[1] + 600 * b[2], mid = b[0] + 800 * b[2]; let solid = Math.min(1, (1.53 - b[2]) / .4, clear(i, b[3], cam));
       for (const [f, l, r, q] of big) if (mid > l && mid < r && foot > f) solid = Math.min(solid, 1 - Math.min(1, (foot - f) / 12) * q);
       if (b[2] > .3) big.push([foot, b[0], b[0] + 1600 * b[2], Math.min(1, (b[2] - .3) / .2) * solid]);

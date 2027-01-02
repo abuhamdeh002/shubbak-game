@@ -109,7 +109,7 @@ async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how fa
 void main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }`));
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
 precision highp float;
-uniform sampler2D uNight, uLamps, uMask, uShare, uCloth, uBoats, uLand;
+uniform sampler2D uNight, uLamps, uMask, uShare, uCloth, uBoats, uLand, uTown; uniform float uTownOn;      // the town in full (town.js) lies over the picture once we fly into it
 uniform vec3 uView;     // page units per device pixel, and the page point at the top left
 uniform vec2 uRes; uniform float uT;
 uniform vec3 uHome, uMove, uCam; uniform vec2 uFar;   // the same for the sky and the land behind; from the city's picture to theirs; is the land here, is the city behind us
@@ -242,15 +242,16 @@ vec4 boat(vec2 p) {
 
 void main() {
   vec2 p = uView.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uView.x;
-  vec2 q = p * uMove.x + uMove.yz; vec3 c = vec3(0.);
-  if (uFar.y < 1.) {
+  vec2 q = p * uMove.x + uMove.yz; vec3 c = vec3(0.); vec4 town = uTownOn > 0. ? texelFetch(uTown, ivec2(gl_FragCoord.xy), 0) * uTownOn : vec4(0.);
+  if (uFar.y < 1. && town.a < .997) {
     c = p.y < SEA ? scene(p, -1., true) : water(p);
     vec4 b = p.y > 520. && p.y < 690. ? boat(p) : vec4(0.); b.rgb *= b.rgb; c = c * (1. - b.a) + b.rgb;
   }
-  if (uFar.y > 0.) c = mix(c, back(uHome.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uHome.x, -1., true), uFar.y);
+  if (uFar.y > 0. && town.a < .997) c = mix(c, back(uHome.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uHome.x, -1., true), uFar.y);
+  c = c * (1. - town.a) + town.rgb * town.rgb * 2. / max(town.a, .02);
   // film: a soft shoulder that keeps lamp colour, a slight vignette, and grain so dark blues never band
   c *= 1.18; c = mix(c * c * 3.2, c, smoothstep(0., .22, max(c.r, max(c.g, c.b)))); float l = max(c.r, max(c.g, c.b)); vec3 k = c / max(l, 1e-4); l = 1. - exp(-l * 1.12); c = mix(k * l, 1. - exp(-c * 1.12), .35);
-  if (uFar.y > 0.) q = uHome.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uHome.x; vec2 v = (q - vec2(800., 430.)) / vec2(1150., 800.); c *= 1. - .30 * min(dot(v, v), 1.3);
+  if (uFar.y > 0.) q = uHome.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uHome.x; q = mix(q, vec2(1600., 900.) * vec2(gl_FragCoord.x / uRes.x, 1. - gl_FragCoord.y / uRes.y), uTownOn); vec2 v = (q - vec2(800., 430.)) / vec2(1150., 800.); c *= 1. - .30 * min(dot(v, v), 1.3);
   c = pow(max(c, 0.), vec3(1. / 2.2));
   outColor = vec4(c + (hash(gl_FragCoord.xy + fract(uT) * 61.) - .5) * .012, 1.);
 }`));
@@ -261,10 +262,11 @@ void main() {
   gl.useProgram(prog);
   const at = (n) => gl.getUniformLocation(prog, n);
   ["uNight", "uLamps", "uMask", "uShare", "uCloth", "uBoats"].forEach((n, i) => gl.uniform1i(at(n), i));
-  const spare = 6; gl.uniform1i(at("uLand"), 12);
+  const spare = 6; gl.uniform1i(at("uLand"), 12); gl.uniform1i(at("uTown"), 15); const uTownOn = at("uTownOn");
   const uView = at("uView"), uRes = at("uRes"), uT = at("uT"), uHome = at("uHome"), uCam = at("uCam"), uMove = at("uMove"), uFar = at("uFar"), still = { x: 0, y: 0, z: 0 };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;      // then the clock stands still, and nothing may wait for it
-  let hills = null, coming = null, came = 0;
+  let hills = null, coming = null, came = 0, towns = null, building = null;
+  const script = (name) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = media + "../" + name + V; s.onload = ok; s.onerror = no; document.head.append(s); });
 
   // How sharp this computer can paint and stay smooth: 1, or less once frames keep taking over 38 ms (a phone held at 30 fps is fine).
   // A covered window also runs slow, so once frames are quick again it tries full sharpness, twice at most.
@@ -281,18 +283,20 @@ void main() {
   return {
     slots, light, aim, pace,
     get land() { return hills; },
-    more: () => coming ??= (async () => { if (!window.jaffaLand) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = media + "../land.js" + V; s.onload = ok; s.onerror = no; document.head.append(s); }); return hills = await jaffaLand(gl, { media, size, image, rest, V, unit: spare }); })(),
+    more: () => coming ??= (async () => { if (!window.jaffaLand) await script("land.js"); return hills = await jaffaLand(gl, { media, size, image, rest, V, unit: spare }); })(),
+    /** The towns in full, for the flight to one window (town.js). */
+    towns: () => building ??= (async () => { if (!window.jaffaTown) await script("town.js"); return towns = await jaffaTown(gl, { media, V, image, unit: 13 }); })(),
     due: (ms) => ms - before > 12,   // fast screens ask 120 to 240 times a second; about 60 to 80 is plenty
     stitch: (n) => stitches[n - 1],
-    // view: { k, x, y } = device pixels per page unit, and where the page's corner lands; cam: how far we have flown (land.js); count: windows lit in all
-    draw(view, seconds, cam = still, count = 0) {
-      follow(); upload();
+    // view: { k, x, y } = device pixels per page unit, and where the page's corner lands; cam: how far we have flown (land.js); count: windows lit in all; drone: { p, shot, light, fade }, a town to stand in
+    draw(view, seconds, cam = still, count = 0, drone = null) {
+      follow(); upload(); const inside = drone && towns?.draw(drone.p, canvas.width, canvas.height, drone.shot, drone.light, seconds) ? drone.fade : 0;
       if (hills) { hills.draw(view, cam, count, canvas.width, canvas.height); came ||= seconds; }
-      const d = Math.max(30, 430 - cam.z), f = 430 / d, ox = 800 * (1 - f) - cam.x * 2687.5 / d, oy = 425.03 * (1 - f) + cam.y * 2687.5 / d, gone = Math.min(1, Math.max(0, (200 - 430 + cam.z) / 110));
+      const d = Math.max(30, 430 - cam.z), f = 430 / d, ox = 800 * (1 - f) - cam.x * 2687.5 / d, oy = 425.03 * (1 - f) + cam.y * 2687.5 / d, gone = inside === 1 ? 1 : Math.min(1, Math.max(0, (200 - 430 + cam.z) / 110));
       gl.useProgram(prog); gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform3f(uView, 1 / (view.k * f), (-view.x / view.k - ox) / f, (-view.y / view.k - oy) / f); gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform3f(uHome, 1 / view.k, -view.x / view.k, -view.y / view.k); gl.uniform3f(uMove, f, ox, oy); gl.uniform2f(uFar, !hills ? 0 : calm ? 1 : Math.min(1, Math.max(.001, seconds - came) / 1.2), gone);
-      gl.uniform3f(uCam, cam.x, cam.y, cam.z); gl.uniform1f(uT, seconds % 3600);
+      gl.uniform1f(uTownOn, inside); gl.uniform3f(uCam, cam.x, cam.y, cam.z); gl.uniform1f(uT, seconds % 3600);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };

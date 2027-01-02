@@ -72,7 +72,7 @@ export class Room {
     const from = [this.dx, this.dy];
     if (this.grab && this.to) { const k = 1 - Math.exp(-dt * 40); this.dx += (this.to[0] - this.dx) * k; this.dy += (this.to[1] - this.dy) * k; this.vx = this.vy = 0; this.rest = clamp(this.dx, ...this.reach); }
     else {
-      let rx = this.rest ?? 0; if (!this.touched && t > 0) rx += 26 * -this.side * Math.exp(-(((t % 9) - 3.2) ** 2) * 6);      // it stirs, so a hand comes to try it
+      let rx = this.rest ?? 0; if (!this.touched && t > 0) rx += 26 * (this.tall ? -this.side : this.side) * Math.exp(-(((t % 9) - 3.2) ** 2) * 6);      // it stirs, so a hand comes to try it
       for (let left = dt; left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); this.vx += ((rx - this.dx) * 90 - this.vx * 15) * h; this.vy += (-this.dy * 90 - this.vy * 15) * h; this.dx += this.vx * h; this.dy += this.vy * h; }
     }
     this.paint(); return [this.dx - from[0], this.dy - from[1]];
@@ -127,7 +127,7 @@ export class Room {
         const holes = room.mended ? [] : gift ? [row.gift, gap] : [gap], first = holes[0]; holes.sort((a, b) => a[0] - b[0]);
         const stones = []; let x = tall || side > 0 ? row.l : row.l - 26; for (const [a, b] of [...holes, [row.r + (tall || side < 0 ? 0 : 26), 0]]) { if (a - x > 1) stones.push([x, 0, a - x, 18, 1]); x = b; }
         const start = room.sat || !first ? end : side > 0 ? first[0] - 15 : first[1] + 15, own = tall ? [side > 0 ? row.l : row.r - wide, -68, wide, 104] : [side > 0 ? -60 - wide : 60, -190, wide, 104], other = row.gift[1] - row.gift[0] + 26;
-        return { s, at: [...base], way: side, start: [start, 0], route: [[start, 0], [end, 0]], door: null, rest: room.sat || !room.woken, leap: 0, streets: [[-far, far], [-far, far]], bottom: 60,
+        return { s, at: [...base], way: side, start: [start, 0], route: [[start, 0], [end, 0]], door: null, rest: room.sat || !room.woken, leap: 0, kerb: true, streets: [[-far, far], [-far, far]], bottom: 60,
           blocks: [[tall ? -1e5 : -SILL, 0, SILL * 2, 18, 1], [-far, 0, far * 2, 420, 6], ...stones], spots: { 1: own, 2: own },      // the first one is the sill: it goes where her window goes
           gift: gift && [(row.gift[0] + row.gift[1]) / 2 + gift[0] * 5 - other / 2, -56 + gift[1] * 5, other, 92] };
       },

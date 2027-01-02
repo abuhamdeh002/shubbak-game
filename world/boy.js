@@ -1,6 +1,6 @@
 // The rules of the game, ported from core/regions.gd, world/level.gd and world/hero.gd: the top window owns the spot,
 // only what a window shows is solid, and while no window sees him his time stands still.
-import { DOOR, HEM, shows } from "./world.js?v=17a20547";
+import { DOOR, HEM, shows } from "./world.js?v=41a868b2";
 
 const SPEED = 230, ACCEL = 2600, AIR = 1500, G = 1500, JUMP = 560, COYOTE = 0.1, BUFFER = 0.12, HX = 8, HY = 15;
 const STEP = 1 / 60;
@@ -97,7 +97,7 @@ export class Boy {
     else if (this.seen && !this.floor && this.vy > 40 && this.last && this.y >= this.last[3] - 2) return this.#fell();
     if (!!here !== this.seen) { this.seen = !!here; this.on(this.seen ? "seen" : "unseen"); }
     if (!this.seen) return;
-    const { x: move, jump } = this.hands > 0 ? this.#hands() : this.#mind(pieces, parts);
+    const { x: move, jump } = this.hands > 0 ? this.#hands(parts) : this.#mind(pieces, parts);
     if (this.hands > 0 && (this.hands = Math.max(this.hands - STEP, 0)) === 0) this.lost = true;
     if (this.lost && this.floor) { this.lost = false; this.#lost(); }
     this.buf = jump ? BUFFER : this.buf - STEP;
@@ -147,9 +147,20 @@ export class Boy {
     this.y = ny; this.floor = floor;
   }
 
-  #hands() { const j = this.key.jump; this.key.jump = false; return { x: this.key.x, jump: j }; }
+  #hands(parts) {
+    const j = this.key.jump, x = this.key.x; this.key.jump = false; if (!this.level.kerb) return { x, jump: j };
+    const room = x && this.floor ? this.#room(parts, x) : 99;      // before her window nobody can run him off an edge, or jump him out of the picture
+    return { x: room > 26 ? x : room > 7 ? x * clamp(room / 26, 0.3, 1) * 0.8 : 0, jump: false };
+  }
+  /** How far the floor under him goes on, that way. */
+  #room(parts, way) {
+    const feet = this.y + HY, under = parts.filter((r) => this.x + HX > r[0] && this.x - HX < r[2] && Math.abs(r[1] - feet) < 1.5);
+    let edge = way > 0 ? Math.max(...under.map((r) => r[2])) : Math.min(...under.map((r) => r[0]));
+    for (let again = true; again;) { again = false; for (const r of parts) if (Math.abs(r[1] - feet) < 1.5 && (way > 0 ? r[0] <= edge + 1 && r[2] > edge + 1 : r[2] >= edge - 1 && r[0] < edge - 1)) { edge = way > 0 ? r[2] : r[0]; again = true; } }
+    return (edge - this.x) * way;
+  }
   /** The visitor's own keys: they lead for a while, then he finds his way again. */
-  steer(x, jump) { this.key.x = x; if (jump) this.key.jump = true; this.hands = x ? 1e9 : 1.6; this.target = null; }
+  steer(x, jump) { this.key.x = x; if (jump) this.key.jump = true; this.hands = x ? 1e9 : 1.6; this.target = null; if (x) this.on("steer"); }
 
   /**
    * He knows the way home; he only needs ground. level.route: the places he goes to, one after the other, [x, y of his feet].
@@ -172,10 +183,7 @@ export class Boy {
       else if (!p || !at(pieces, gx, gy - 12) || !at(pieces, (gx + this.x) / 2, Math.min(gy, feet) - 20)) { this.#toward(gx); return this.#rest(); }
       else { this.waiting = false; this.target = [clamp(gx, p[0] + HX + 1, p[2] - HX - 1), gy]; this.#toward(gx); return { x: this.face, jump: true }; }
     } else if (Math.abs(gx - this.x) < 5 && this.via < R.length - 1) { this.via++; return { x: 0, jump: false }; }
-    const way = Math.sign(gx - this.x) || L.way, under = parts.filter((r) => this.x + HX > r[0] && this.x - HX < r[2] && Math.abs(r[1] - feet) < 1.5);
-    let edge = way > 0 ? Math.max(...under.map((r) => r[2])) : Math.min(...under.map((r) => r[0]));
-    for (let again = true; again;) { again = false; for (const r of parts) if (Math.abs(r[1] - feet) < 1.5 && (way > 0 ? r[0] <= edge + 1 && r[2] > edge + 1 : r[2] >= edge - 1 && r[0] < edge - 1)) { edge = way > 0 ? r[2] : r[0]; again = true; } }
-    const room = (edge - this.x) * way;                       // how far the floor goes on
+    const way = Math.sign(gx - this.x) || L.way, room = this.#room(parts, way);
     if ((gx - this.x) * way < room) return { x: way * clamp(Math.abs(gx - this.x) / 24, 0.35, 1), jump: false };
     if (room > 26) return { x: way, jump: false };
     for (const r of parts) {                                  // the other side of a small gap

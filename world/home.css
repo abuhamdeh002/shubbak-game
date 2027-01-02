@@ -26,15 +26,16 @@
 @keyframes leaf-left { to { transform: rotateY(96deg); filter: brightness(.45); } }
 @keyframes leaf-right { to { transform: rotateY(-96deg); filter: brightness(.45); } }
 /* his road: one stone for every word, in a row that ends at her sill. The stones of "a way" are gone today; a light remembers them */
-.way { --edge: max(var(--gutter), calc((100vw - 1280px) / 2)); position: absolute; top: var(--y0); inset-inline-start: var(--edge); width: calc(var(--x0) - .765 * var(--m) - var(--edge)); margin: 0; container-type: inline-size; }
-[dir="rtl"] .way { width: calc(100vw - var(--x0) - .765 * var(--m) - var(--edge)); }
+.way { --edge: max(var(--gutter), calc((100vw - 1280px) / 2)); position: absolute; top: var(--y0); inset-inline-start: var(--edge); width: calc(var(--x0) - .885 * var(--m) - var(--edge)); margin: 0; container-type: inline-size; }
+[dir="rtl"] .way { width: calc(100vw - var(--x0) - .885 * var(--m) - var(--edge)); }
 .way, .gone { display: flex; gap: .4cqi; } .gone { flex: 2 1 auto; position: relative; }
 .st { flex: 1 1 auto; text-align: center; white-space: nowrap; padding-inline: .3em; font: 600 6.5cqi/1.7 "Reem Kufi", sans-serif; word-spacing: 0; color: #2a1b14; text-shadow: 0 .03em 0 rgb(255 240 215 / .5); background: 50% / 100% 100% no-repeat; filter: brightness(.86) drop-shadow(0 .1em .1em rgb(13 10 22 / .55)); }
 [dir="rtl"] .st { font-size: 8.6cqi; line-height: 1.5; }
 .st-1 { background-image: url(../relight/media/loose/stone-1.webp); } .st-2 { background-image: url(../relight/media/loose/stone-2.webp); } .st-3 { background-image: url(../relight/media/loose/stone-3.webp); } .st-4 { background-image: url(../relight/media/loose/stone-4.webp); } .st-5 { background-image: url(../relight/media/loose/stone-5.webp); }
 .js .hero2:not(.still, .mended) .gone .st, .js .hero2.gifted:not(.still, .mended) .gift { opacity: 0; }
-.js .hero2:not(.still, .mended) .gone .st { filter: brightness(1.05) sepia(.75) saturate(1.5) drop-shadow(0 0 .35em rgb(255 190 90 / .55)); color: #7c170f; }
-.js .hero2:not(.still, .mended, .tried) .gone .st { animation: remember 7s 2.6s ease-in-out infinite; } @keyframes remember { 0%, 58%, 100% { opacity: 0; } 12%, 34% { opacity: .8; } }
+.js .hero2:not(.still, .mended) .gone .st { background: none; color: #ffdf9e; text-shadow: 0 0 .35em rgb(255 190 90 / .8); filter: none; }      /* light, not stone: nothing there would carry him */
+.js .hero2:not(.still, .mended, .tried, .moved) .gone .st { animation: remember 7s 2.6s ease-in-out infinite; } @keyframes remember { 0%, 58%, 100% { opacity: 0; } 12%, 34% { opacity: .8; } }
+.hero2.moved:not(.tried, .mended) .first-cta [data-open] { animation: call 1.1s ease-in-out 3; } @keyframes call { 50% { transform: scale(1.07); box-shadow: 0 0 0 6px rgb(255 190 90 / .45); } }      /* he stands at the gap: this is what helps */
 .hero2.mended .st { transition: opacity 1.2s, filter 2s; } .hero2.mended .way .st { filter: brightness(1) sepia(.25) drop-shadow(0 .1em .1em rgb(13 10 22 / .55)); } .hero2.mended .gone .st { color: #8e1b12; }
 /* he sits at the gap, under the key, until the engine draws him in the same spot. --gap, --at: set by page.js from the stones */
 .by-way { position: absolute; left: 0; top: var(--y0); } .js .hero2:not(.placed) .by-way { visibility: hidden; }

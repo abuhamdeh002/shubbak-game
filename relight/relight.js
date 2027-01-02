@@ -29,10 +29,19 @@ function fit() {
 function clampPan() {
   zoom.x = Math.min(0, Math.max(cv.width * (1 - zoom.z), zoom.x)); zoom.y = Math.min(0, Math.max(cv.height * (1 - zoom.z), zoom.y));
 }
-let shown = 0, last = 0, level = [];   // windows light one by one when the page opens, and as new finishes come in
+let last = 0, level = [];
+// Light runs out from where the visitor stands: the first windows before them in the same moment, the last hill of the land three
+// seconds later. tonight: the finished windows, as the page opens; every: all of them, when the visitor asks to see it.
+const wave = { tonight: 0, every: 0, from: 0 }, LONG = 3.2, run = (s, late) => Math.min(1, Math.max(0, (s - late) / 1));
+/** How long the light needs to hill h (from 0), or to Jaffa (-1), in seconds. */
+function late(h) {
+  const at = (i) => (i < 0 ? [0, 430] : land.hills[i]), [x, z] = at(h), [X, Z] = at(wave.from - 1);
+  return 2.2 * Math.sqrt(Math.min(1, Math.hypot(x - X, z - Z) / 9000));
+}
+const many = (h) => { const size = h < 0 ? N0 : LAND.EACH, have = Math.min(size, Math.max(0, h < 0 ? lit : lit - N0 - h * LAND.EACH)), l = land ? late(h) : 0; return have * run(wave.tonight, l) + (size - have) * run(wave.every, l); };
 const aside = () => land && cam.x * LAND.F / LAND.DIST;      // how far Jaffa has moved to the side, in the picture
 function pin(id, n) {
-  const el = document.getElementById(id); el.hidden = !n || !!trip; if (el.hidden) return;
+  const el = document.getElementById(id); el.hidden = !n || !!trip || !!dive; if (el.hidden) return;
   const m = land ? (n - 1) % land.total + 1 : n, s = m <= N0 ? cam.z ? null : city.slots[m - 1].with(0, city.slots[m - 1][0] - aside()) : land && land.slot(m, cam); el.hidden = !s; if (!s) return;
   const [x, y, w, h] = s, d = dpr(); el.style.left = (live[0] * (x + w / 2) + live[4]) / d + "px"; el.style.top = (live[3] * (y + h / 2) + live[5]) / d + "px";
 }
@@ -59,20 +68,56 @@ function flight(t) {
   for (const c of ["z", "x", "y"]) zoom[c] = trip.z[c] + ((c === "z" ? 1 : 0) - trip.z[c]) * soft(k * 2.5);
   if (k === 1) { Object.assign(cam, b); trip = null; document.body.classList.remove("flying"); }
 }
+// ---- the last part of the way: a drone flies on into the town, to one window (town.js) --------------------------------------
+let dive = null;      // { n, p: which town, slot, flip, hill, path, k: 0 far, 1 at the window, way: 1 there or -1 back, fade, open, on }
+const door = document.getElementById("door"), burning = (n) => n <= lit || dream;
+/** How a town stands in the land: middle, distance of its foot, height, size. */
+const stands = (h) => (h ? (([X, Z, E, , m, q]) => ({ X, Z, E, q: q / 100, s: m ? -1 : 1 }))(land.hills[h - 1]) : { X: 0, Z: LAND.DIST, E: 0, q: 1, s: 1 });
+const inTown = (c, o) => [(c.x - o.X) / o.q * o.s, (c.z - o.Z) / o.q, (28 + c.y - o.E) / o.q];
+function diveTo(n) {
+  if (!land || !n || n > land.total) return; const hill = n > N0 ? LAND.place(n).hill + 1 : 0, p = hill ? land.hills[hill - 1][3] + 1 : 0;
+  const d = dive = { n, p, hill, slot: hill ? LAND.place(n).i : n - 1, o: stands(hill), k: 0, way: 1, fade: 0, open: 0, on: 0 }; document.body.classList.add("diving");
+  city.towns().then(async (T) => { await T.bring(p); d.T = T; if (calm) draw(0); }).catch((e) => { console.warn("No flight to the window:", e.message); if (dive === d) stepOut(); });
+}
+function stepOut() { dive = null; cam.hide = 0; door.hidden = true; document.body.classList.remove("diving", "at-window"); redraw(); }
+function away() { if (!dive) return; door.hidden = true; document.body.classList.remove("at-window"); if (calm || !dive.path) return stepOut(); dive.way = -1; }
+/** One moment of it. Returns what jaffa.js needs to paint the town, and turns our own view with it. */
+function drone(t, dt) {
+  const d = dive; if (!d?.T) return null;
+  if (!d.path) { if (trip && trip.ms - (t - trip.from) > 1100) return null; d.from = { ...(trip ? trip.b : cam) }; d.path = d.T.path(d.p, d.slot, inTown(d.from, d.o)); if (!d.path) { stepOut(); return null; } if (calm) { d.k = d.fade = 1; } }
+  const was = d.k; d.k = Math.min(1, Math.max(0, d.k + d.way * dt / (d.way > 0 ? 8.2 : 3.2))); d.fade = Math.min(1, Math.max(0, d.fade + (d.way > 0 ? dt / .7 : d.k < .06 ? -dt / .5 : 0)));
+  if (d.way < 0 && !d.fade) { stepOut(); return null; }
+  const a = d.path.at(d.k), base = { k: view.k * zoom.z, x: view.ox * zoom.z + zoom.x, y: view.oy * zoom.z + zoom.y }, e = soft((d.k - .04) / .62), W_ = cv.width, H_ = cv.height, p = a.p, still = calm ? 0 : Math.min(1, d.k * 3), s = t / 1000;
+  if (trip) { const c = inTown(cam, d.o), b = inTown(d.from, d.o); for (let i = 0; i < 3; i++) p[i] += c[i] - b[i]; }      // it sets off while the long flight is still coming to rest
+  const step = still * (a.left < 90 ? 1 : .4); p[0] += .05 * step * Math.sin(s * 1.7); p[2] += .045 * step * Math.sin(s * 3.1) * (.5 + .5 * Math.min(1, a.left / 6)) + .02 * step * Math.sin(s * 1.1);      // carried, not on rails
+  const css = H_ / innerHeight, mid = H_ * .42, drop = d.path.hole[5] * .5 + .6, stop = d.path.stop, low = (innerHeight - (innerWidth > 1500 ? 20 : 80) - (innerWidth < 600 ? 124 : 66)) * css;      // the number under the window stays above our words
+  const near = Math.max(H_ * .36, Math.min(Math.max(H_ * .8, Math.min(W_, H_) * .9), stop * (low - mid) / drop)), focal = (LAND.F * base.k) ** (1 - e) * near ** e, px = (base.x + 800 * base.k) * (1 - e) + W_ / 2 * e, py = (base.y + LAND.HORIZON * base.k) * (1 - e) + mid * e; d.low = (mid + drop * near / stop) / css;
+  const glowing = burning(d.n), here = d.way > 0 && a.left < 7; if (calm) { d.open = d.on = glowing ? 1 : 0; } else { d.open = Math.min(1, Math.max(0, d.open + (here && glowing ? dt / 1.3 : d.way < 0 && a.left > 30 ? -dt : 0))); d.on = Math.min(1, Math.max(0, d.on + (d.open > .35 && glowing ? dt / .9 : -dt * 2))); }
+  if (d.k === 1 && (was < 1 || calm) && door.hidden) arrived(d.n);
+  Object.assign(cam, { x: d.o.X + d.o.s * d.o.q * p[0], z: d.o.Z + d.o.q * p[1], y: d.o.E + d.o.q * p[2] - 28, hide: d.fade === 1 ? d.hill : 0 }); if (d.way < 0 && d.k === 0) Object.assign(cam, d.from);
+  const k = focal / LAND.F, flick = d.on < 1 && !calm ? d.on * (.75 + .25 * Math.sin(s * 47) * Math.sin(s * 31)) : d.on;
+  return { view: { k, x: px - 800 * k - a.yaw * d.o.s * focal, y: py - LAND.HORIZON * k + a.pitch * focal },
+    p: d.p, fade: d.fade, shot: { p, yaw: a.yaw, pitch: a.pitch, bank: calm ? 0 : a.bank, focal, px, py, left: a.left, flip: d.o.s < 0 }, light: { lit: Math.floor(many(d.hill - 1)), mine: d.slot, on: flick, open: d.open, number: d.n } };
+}
+function arrived(n) {
+  document.body.classList.add("at-window"); door.hidden = false; document.getElementById("words").innerHTML = SAY.here(n, n <= lit); document.getElementById("copy").hidden = n > lit; document.getElementById("glow").hidden = n <= lit || dream; document.getElementById("away").focus({ preventScroll: true });
+}
 function draw(t) {
   if (!city) return;
   if (!calm && !city.due(t)) return requestAnimationFrame(draw);
   const q = calm ? 1 : city.pace(t);
   if (q !== quality) { zoom.x *= q / quality; zoom.y *= q / quality; quality = q; fit(); }
-  const k = view.k * zoom.z, N = city.slots.length, dt = Math.min(.1, (t - last) / 1000), goal = dream ? Math.max(lit, land ? land.total : N) : lit; last = t; if (!calm) flight(t);
+  const k = view.k * zoom.z, N = city.slots.length, dt = Math.min(.1, (t - last) / 1000); last = t; if (!calm) flight(t);
   live = [k, 0, 0, k, view.ox * zoom.z + zoom.x, view.oy * zoom.z + zoom.y];
-  if (calm) shown = goal;
-  else if (!filmOn) shown += Math.max(-Math.max(540, shown * 1.5) * dt, Math.min(goal - shown, Math.max(7, Math.min(goal, 788) / 4, shown * 1.1) * dt));   // windows wait for the film to end; past Jaffa the light runs inland, faster and faster
+  if (calm) { wave.tonight = LONG; wave.every = dream ? LONG : 0; }
+  else if (!filmOn) { wave.tonight = Math.min(LONG, wave.tonight + dt); wave.every = Math.min(LONG, Math.max(0, wave.every + (dream ? dt : -2 * dt))); }      // windows wait for the film to end
+  const here = many(-1);
   for (let i = 0; i < N; i++) {
-    const want = i < Math.floor(shown) ? 1 : 0;
-    if (level[i] !== want) { level[i] = calm ? want : level[i] < want ? Math.min(want, level[i] + dt * 1.6) : Math.max(want, level[i] - dt * 3); city.light(i + 1, level[i]); }
+    const want = i < Math.floor(here) ? 1 : 0;
+    if (level[i] !== want) { level[i] = calm ? want : level[i] < want ? Math.min(want, level[i] + dt * 5) : Math.max(want, level[i] - dt * 5); city.light(i + 1, level[i]); }
   }
-  city.draw({ k, x: live[4], y: live[5] }, calm ? 3 : t / 1000, cam, shown);
+  const air = drone(t, dt);
+  city.draw(air ? air.view : { k, x: live[4], y: live[5] }, calm ? 3 : t / 1000, cam, { key: [lit, wave.tonight, wave.every, wave.from].join(), of: many }, air);
   pin("mine", mine); pin("tap", picked); if (picked) pin("pick", picked);
   if (!calm) requestAnimationFrame(draw);
 }
@@ -91,6 +136,7 @@ const SAY = rtl ? {
   yours: (n) => `النافذة ${ar(n)} مضاءة، وحولها دائرة حمراء.`,
   tip: (n, on, motif) => `النافذة <b>${ar(n)}</b> · ${on ? "مضاءة" : "ما زالت معتمة"}<br>غرزة من زخرفة ${esc(motif.name_ar)}`,
   hill: (n, on, h) => `النافذة <b>${ar(n)}</b> · ${on ? "مضاءة" : "ما زالت معتمة"}<br>على التلّة ${ar(h)}`,
+  here: (n, on) => `النافذة <b>${ar(n)}</b> ${on ? "مضاءة." : dream ? "كما ستبدو حين يُنهي لاعبها اللعبة." : "ما زالت معتمة، تنتظر لاعبها."}`, go: "طِر إليها",
   copied: " نُسخ الرابط.",
   tonight: "العودة إلى الليلة", every: "شاهدها وكلّ نوافذها مضاءة",
 } : {
@@ -101,18 +147,20 @@ const SAY = rtl ? {
   yours: (n) => `Window ${fmt(n)} is lit, circled in red.`,
   tip: (n, on, motif) => `Window <b>${fmt(n)}</b> · ${on ? "lit" : "still dark"}<br>a stitch in ${esc(motif.name)}`,
   hill: (n, on, h) => `Window <b>${fmt(n)}</b> · ${on ? "lit" : "still dark"}<br>on hill ${fmt(h)}`,
+  here: (n, on) => `Window <b>${fmt(n)}</b> ${on ? "is lit." : dream ? "as it will look when its player finishes." : "is still dark. It waits for its player."}`, go: "Fly to it",
   copied: " Link copied.",
   tonight: "Back to tonight", every: "See it with every window lit",
 };
 // ---- zoom, pan, and tap a window to see its number --------------------------------------------------------
 const redraw = () => { if (calm) draw(0); };
-function zoomAt(f, mx, my) {   // mx, my: the device pixel that stays put
+function zoomAt(f, mx, my) {
+  if (dive) return;   // mx, my: the device pixel that stays put
   const z = Math.min(5, Math.max(1, zoom.z * f)), r = z / zoom.z;
   zoom.x = mx - (mx - zoom.x) * r; zoom.y = my - (my - zoom.y) * r; zoom.z = z; clampPan(); redraw();
 }
 // The nearest window to a point on screen, if one is close enough. Its number is its place in the lighting order.
 function pick(X, Y) {
-  if (!city || trip) return;
+  if (!city || trip || dive) return;
   const d = dpr(), a = live[0], wx = (X * d - live[4]) / a, wy = (Y * d - live[5]) / a, tol = Math.max(5, 14 * d / a);
   let best = -1, bd = tol * tol;
   if (wy < SEA && !there) city.slots.forEach(([x, y, w, h], i) => { const dx = x + w / 2 - aside() - wx, dy = y + h / 2 - wy, q = dx * dx + dy * dy; if (q < bd) { bd = q; best = i; } });
@@ -122,7 +170,8 @@ function pick(X, Y) {
 }
 function label() {
   const tip = document.getElementById("pick"); tip.hidden = !picked;
-  if (picked) tip.innerHTML = picked > N0 ? SAY.hill(picked, picked <= lit, LAND.place(picked).hill + 1) : SAY.tip(picked, picked <= lit, city.stitch(picked).motif);
+  if (!picked) return; tip.innerHTML = picked > N0 ? SAY.hill(picked, picked <= lit, LAND.place(picked).hill + 1) : SAY.tip(picked, picked <= lit, city.stitch(picked).motif);
+  const go = document.createElement("button"); go.type = "button"; go.textContent = SAY.go; go.addEventListener("click", () => { const n = picked; picked = 0; label(); visit(n); }); tip.append(go);
 }
 const ptrs = new Map(); let moved = 0;
 cv.addEventListener("wheel", (e) => { e.preventDefault(); const d = dpr(); zoomAt(Math.exp(-e.deltaY * .0015), e.clientX * d, e.clientY * d); }, { passive: false });
@@ -130,7 +179,7 @@ cv.addEventListener("pointerdown", (e) => { try { cv.setPointerCapture(e.pointer
 cv.addEventListener("pointermove", (e) => {
   const p = ptrs.get(e.pointerId), d = dpr(); if (!p) return;
   if (ptrs.size === 1) {   // drag: pan
-    zoom.x += (e.clientX - p.x) * d; zoom.y += (e.clientY - p.y) * d; moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
+    if (!dive) zoom.x += (e.clientX - p.x) * d; if (!dive) zoom.y += (e.clientY - p.y) * d; moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
     p.x = e.clientX; p.y = e.clientY; clampPan(); redraw(); return;
   }
   const [a, b] = [...ptrs.values()], before = Math.hypot(a.x - b.x, a.y - b.y);   // two fingers: pinch
@@ -147,13 +196,18 @@ const home = document.getElementById("home"); home.addEventListener("click", () 
 function showCount() {
   document.getElementById("count").innerHTML = lit ? SAY.lit(lit) : SAY.none;
 }
+/** Over the land, and on to the window itself. */
+function visit(n) { if (!land || filmOn) return; const m = (n - 1) % land.total + 1; if (dive) stepOut(); fly(m > N0 ? LAND.place(m).hill + 1 : 0, m); diveTo(m); }
+document.getElementById("away").addEventListener("click", away); addEventListener("keydown", (e) => { if (e.key === "Escape" && dive) away(); });
+document.getElementById("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.href.replace(/#.*|$/, "#w=" + dive.n)); document.getElementById("words").insertAdjacentText("beforeend", SAY.copied); } catch (e) { console.warn("The link was not copied:", e.message); } });
+document.getElementById("glow").addEventListener("click", () => { document.getElementById("dream").click(); if (dive) arrived(dive.n); });      // a dark window, seen lit
 function find(n) {
   const out = document.getElementById("found"), share = document.getElementById("share");
   asked = n; mine = 0; share.hidden = true; history.replaceState(null, "", location.pathname + location.search);
   if (!Number.isInteger(n) || n < 1) { out.textContent = SAY.ask; asked = 0; }
   // Only real finishes have a window: a number past the count belongs to no one yet.
-  else if (n > lit) out.textContent = lit ? SAY.nobody(lit) : SAY.none;
-  else { mine = n; if (land && !filmOn) { const m = (n - 1) % land.total + 1; fly(m > N0 ? LAND.place(m).hill + 1 : 0, m); } history.replaceState(null, "", "#w=" + n); share.hidden = false; out.textContent = SAY.yours(n); }
+  else if (n > lit) { out.textContent = lit ? SAY.nobody(lit) : SAY.none; if (land && n <= land.total) visit(n); }      // it is there already, dark
+  else { mine = n; visit(n); history.replaceState(null, "", "#w=" + n); share.hidden = false; out.textContent = SAY.yours(n); }
   if (calm) draw(0);
 }
 // Forgiving input: "4,504", "4 504", "#4504" and Arabic-Indic digits all mean 4504.
@@ -188,8 +242,9 @@ if (/^(localhost|127\.0\.0\.1|)$/.test(location.hostname) && Number.isInteger(pr
 // Not for reduced motion, nor for a link to one window. It is fetched whole so every frame can be seeked on any host.
 const intro = document.getElementById("intro"), room = document.getElementById("room"), film = document.createElement("video");
 document.getElementById("dream").addEventListener("click", (e) => {
-  dream = !dream; e.currentTarget.setAttribute("aria-pressed", String(dream));
+  dream = !dream; if (!wave.every) wave.from = there; e.currentTarget.setAttribute("aria-pressed", String(dream));
   e.currentTarget.textContent = dream ? SAY.tonight : SAY.every; redraw();
+  if (!city) { const s = document.getElementById("still"); s.dataset.dark ??= s.src; s.src = dream ? HERE + "media/jaffa-lit.webp?v=1ecd9375" : s.dataset.dark; }      // the live city is not here yet: the picture answers
 });
 const seen = (v) => { try { return v ? sessionStorage.setItem("film", v) : sessionStorage.getItem("film"); } catch { return null; } };   // a browser that blocks all cookies throws here
 let filmOn = !calm && !/w=\d/.test(location.hash) && !seen();
@@ -243,7 +298,7 @@ fit(); showCount();
 // the moon hangs on the side the words are not
 jaffa(cv, { media: HERE + "media/", motifs: HERE + "../assets/tatreez.json", moon: rtl ? 270 : 1330 }).then((c) => {
   city = c; level = new Array(c.slots.length).fill(0); requestAnimationFrame(draw);
-  c.more().then((l) => { land = l; if (mine) setTimeout(find, 900, mine); redraw(); }).catch((e) => console.warn("The hills stay away:", e.message)).finally(() => { document.getElementById("dream").hidden = false; });
+  c.more().then((l) => { land = l; if (mine) setTimeout(find, 900, mine); redraw(); setTimeout(() => city.towns().catch((e) => console.warn("The towns stay pictures:", e.message)), 1500); }).catch((e) => console.warn("The hills stay away:", e.message));
 }).catch((e) => { console.warn("Live city off, still picture on:", e.message); cv.hidden = true; });
 const w = Number((location.hash.match(/w=(\d+)/) || [])[1]); if (w) { document.getElementById("n").value = rtl ? ar(w) : w; find(w); }
 refresh(); setInterval(refresh, REFRESH_MS);

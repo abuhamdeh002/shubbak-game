@@ -1,6 +1,6 @@
 // The front page's director. The words, the wall and the still city are plain HTML; this brings them to life, the light things first:
 // at once the shutters and the hand on the window; with the first touch, scroll or quiet moment the game's own world and the live city.
-import { Room, street } from "./home.js?v=17a20547";
+import { Room, street } from "./home.js?v=41a868b2";
 
 const $ = (q, el = document) => el.querySelector(q), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const hero = $(".hero2"), here = new URL(".", import.meta.url).href, root = new URL("..", here).href, rtl = document.documentElement.dir === "rtl", way = rtl ? -1 : 1;
@@ -28,7 +28,7 @@ function live() {
 
   const line = $(".line", hero), opener = $(".first-cta [data-open]", hero), leave = $(".leave", hero);
   if (gift) { line.textContent = say.gift; opener.textContent = say.mine; }
-  let note = null;                                            // where the visitor's own window lay when he crossed on it
+  let note = [50, 50];                                            // where the visitor's own window lay when he crossed on it
   leave.addEventListener("click", async () => {
     const url = new URL(`w/#${note.join(".")}`, location.origin + location.pathname.replace(/[^/]*$/, "")).href;
     try { if (navigator.share && !fine.matches) await navigator.share({ title: document.title, text: say.ask, url }); else { await navigator.clipboard.writeText(`${say.ask} ${url}`); leave.textContent = say.left; } }
@@ -46,7 +46,7 @@ function live() {
   addEventListener("load", () => setTimeout(() => board.getContext("webgl2", { antialias: false, depth: false, stencil: false, powerPreference: "high-performance" }), 700));
 
   async function wake() {
-    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=17a20547"), import("./stage.js?v=17a20547")]), c = board;
+    const [{ World }, { Stage, level }] = await Promise.all([import("./world.js?v=41a868b2"), import("./stage.js?v=41a868b2")]), c = board;
     c.id = "world"; c.setAttribute("aria-hidden", "true"); pin.append(c);
     world = new World(here, c); await world.load();
     sill = room.place((e, d) => { if (e === "key") { note = d; hero.classList.add("has-key"); } else home(); }); town = street(pin, state, level);
@@ -59,6 +59,7 @@ function live() {
 
   // what he does turns the page's words
   function told(e, d) {
+    if (e === "steer") hero.classList.add("moved");             // the lost stones were only a memory: nobody may think they carry him
     if (!stage || stage.place !== town) return;
     const him = stage.boy, over = him.x * way > stage.lv.route[0][0] * way - 14 && him.y > -40;
     if (e === "home") { show(9); setTimeout(show, world.calm ? 0 : 2000, 3); }   // no words while the last window opens over the page
@@ -109,7 +110,7 @@ function live() {
   function place() { const { base, s, key, row } = room, edge = gift ? row.gift : row.gone; hero.style.setProperty("--gap", base[0] + key * s + "px"); hero.style.setProperty("--at", base[0] + (way > 0 ? edge[0] - 15 : edge[1] + 15) * s + "px"); hero.classList.add("placed"); }
   place(); document.fonts.ready.then(() => { room.measure(); place(); if (stage && stage.place === sill && !room.woken) stage.replace(); });
   const soon = window.requestIdleCallback ?? ((f) => setTimeout(f, 900)), lean = navigator.connection?.saveData || !fine.matches;
-  if (!lean) setTimeout(() => import("./warm.js?v=17a20547").then((m) => m.warm(hero.querySelector('img[src*=".webp"]').currentSrc)).catch((e) => console.warn("Not warmed:", e.message)), 2600);   // once the opening has played
+  if (!lean) setTimeout(() => import("./warm.js?v=41a868b2").then((m) => m.warm(hero.querySelector('img[src*=".webp"]').currentSrc)).catch((e) => console.warn("Not warmed:", e.message)), 2600);   // once the opening has played
   for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => { engine().catch(() => {}).then(city); }, { once: true, passive: true });
   if (!lean) addEventListener("load", () => soon(() => { engine().catch(() => {}).then(city); }));
   if (gift && lean) addEventListener("load", () => soon(() => engine().catch(() => {})));
