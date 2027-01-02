@@ -150,7 +150,7 @@
   function relight() {
     var box = document.querySelector(".compare"), lamp = box && box.querySelector("input");
     if (!lamp) return;
-    var boat = box.querySelector(".boat"), T, count = box.querySelector(".lit b"), city = null, seen = false, loading = false, was = +lamp.value, cv = cityCanvas;
+    var boat = box.querySelector(".boat"), T, count = box.querySelector(".lit b"), city = null, seen = false, loading = false, was = +lamp.value, cv = cityCanvas, far = 0;
     function ease(k) { k = clamp(k); return k * k * (3 - 2 * k); }
     function set() {   // the picture can be wider than the screen: the boat runs over what is seen of it
       T = boat.offsetWidth / 2 + 8;   // half of --thumb
@@ -159,8 +159,14 @@
       // the ends of the city can lie past the screen's edge: from the one end none is lit, at the other all are
       at = -60 + (at + 60) * ease(v / 0.15); at += (1660 - at) * ease((v - 0.8) / 0.2);
       box.style.setProperty("--p", p);
-      if (city && count) { var n = city.slots.filter(function (s) { return at - (rtl ? 1600 - s[0] : s[0]) >= 20; }).length; count.textContent = [n, city.slots.length].map(function (v) { return rtl ? v.toLocaleString("ar-EG") : v; }).join(" / "); var x = (rtl ? 100 - p : p) / 100 * w, lo = lamp.offsetLeft, e = Math.min(count.parentNode.offsetWidth / 2 + 10, lamp.offsetWidth / 2); box.style.setProperty("--n", clamp(x, lo + e, lo + lamp.offsetWidth - e) + "px"); }
+      if (city && count) { var n = city.slots.filter(function (s) { return at - (rtl ? 1600 - s[0] : s[0]) >= 20; }).length + sweep(at); count.textContent = n.toLocaleString(rtl ? "ar-EG" : "en-US"); var x = (rtl ? 100 - p : p) / 100 * w, lo = lamp.offsetLeft, e = Math.min(count.parentNode.offsetWidth / 2 + 10, lamp.offsetWidth / 2); box.style.setProperty("--n", clamp(x, lo + e, lo + lamp.offsetWidth - e) + "px"); }
       if (city && cv.parentNode === box) city.aim(function (s) { return clamp((at - (rtl ? 1600 - s[0] : s[0])) / 40); });   // each window catches as he passes it, and lays its stitch on the water
+    }
+    /** The thousand hills behind the city light with the same sweep. How many windows that is. */
+    function sweep(at) {
+      if (!city.land) return 0;
+      var n = 0; far = { key: at, lit: city.land.hills.map(function (h) { var x = Math.min(1640, Math.max(-40, 800 + h[0] * 2687.5 / h[1])), k = Math.round(1000 * clamp((at - (rtl ? 1600 - x : x) + 40) / 60)); n += k; return k; }), of: function (h) { return far.lit[h]; } };
+      return n;
     }
     lamp.addEventListener("input", function () { box.classList.add("touched"); if (Math.abs(lamp.value - was) >= 1) { box.style.setProperty("--face", (lamp.value > was) === rtl ? -1 : 1); was = +lamp.value; } set(); });   // the bow turns the way he goes
     addEventListener("resize", set); if (count && window.ResizeObserver) new ResizeObserver(set).observe(count.parentNode);   // the count grows with its number and with the reader's text size
@@ -178,13 +184,14 @@
       var d = city.pace(t) * Math.min(2, window.devicePixelRatio || 1), wide = Math.min(box.clientWidth, box.parentNode.clientWidth), left = (box.clientWidth - wide) / 2, w = Math.round(wide * d), h = Math.round(box.clientHeight * d);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       cv.style.left = left + "px"; cv.style.width = wide + "px";
-      city.draw({ k: box.clientWidth / 1600 * d, x: -left * d, y: 0 }, t / 1000);
+      city.draw({ k: box.clientWidth / 1600 * d, x: -left * d, y: 0 }, t / 1000, undefined, far);
       requestAnimationFrame(frame);
     }
     function load() {
       loading = true;
       window.liveCity().then(function (l) {
         city = l.city; set(); if (seen) requestAnimationFrame(frame);
+        return city.more().then(set);
       }).catch(function (e) { console.warn("Live Jaffa off, stills on:", e.message); });
     }
     new IntersectionObserver(function (es) {

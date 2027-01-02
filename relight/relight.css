@@ -17,9 +17,9 @@ canvas[hidden] { display: none; }
 canvas:active { cursor: grabbing; }
 /* a soft shade behind the words keeps them readable */
 body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: linear-gradient(100deg, oklch(var(--shade-lch) / .62) 0, oklch(var(--shade-lch) / .57) 8rem, oklch(var(--shade-lch) / .46) 16rem,
-    oklch(var(--shade-lch) / .35) 24rem, oklch(var(--shade-lch) / .3) 32rem, oklch(var(--shade-lch) / .25) 36rem,
-    oklch(var(--shade-lch) / .15) 40rem, oklch(var(--shade-lch) / .05) 44rem, transparent 48rem); }
+  background: linear-gradient(100deg, oklch(var(--shade-lch) / .84) 0, oklch(var(--shade-lch) / .82) 12rem, oklch(var(--shade-lch) / .76) 22rem,
+    oklch(var(--shade-lch) / .66) 29rem, oklch(var(--shade-lch) / .5) 35rem, oklch(var(--shade-lch) / .3) 41rem,
+    oklch(var(--shade-lch) / .12) 47rem, oklch(var(--shade-lch) / .03) 52rem, transparent 56rem); }
 [dir="rtl"] body::after { transform: scaleX(-1); }
 main { position: relative; z-index: 1; max-width: 34rem; padding: 2rem 1.5rem; text-shadow: 0 0 .5rem oklch(var(--shade-lch)), 0 0 .25rem oklch(var(--shade-lch)); }
 main button { text-shadow: none; }
@@ -54,7 +54,7 @@ a { color: var(--accent-night); }
 .tip b { color: var(--lamp); font-weight: 600; }
 /* a ring round your window (red) and round the one you tapped */
 .ring { position: fixed; z-index: 1; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1.5px solid var(--bone); border-radius: 50%; pointer-events: none; }
-#mine { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 2px solid var(--red); animation: beat 1.8s ease-in-out infinite; }
+#mine { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 3px solid var(--red); box-shadow: 0 0 0 4px oklch(var(--shade-lch) / .8), inset 0 0 0 2px oklch(var(--shade-lch) / .6); animation: beat 1.8s ease-in-out infinite; }
 @keyframes beat { 50% { transform: scale(1.16); opacity: .65; } }
 .zoom { position: fixed; inset-inline-end: 1rem; bottom: 4.25rem; z-index: 1; display: flex; gap: .35rem; }
 .zoom button { min-width: 44px; padding: .4rem .6rem; }
@@ -69,6 +69,7 @@ a { color: var(--accent-night); }
 #intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #intro canvas { cursor: default; }
 main, .zoom, .back, body::after { transition: opacity 1s ease; }
+body.flying main, body.flying::after { opacity: 0; pointer-events: none; }      /* the words step aside while we fly */
 body.film :is(main, .zoom, .back) { visibility: hidden; opacity: 0; }
 body.film::after { opacity: 0; }
 #skip { position: absolute; inset-inline-end: 1rem; bottom: 1rem; z-index: 1; }
@@ -81,7 +82,7 @@ body.film::after { opacity: 0; }
 @media (max-aspect-ratio: 4/5) {
   body::after { background: linear-gradient(180deg, oklch(var(--shade-lch) / .5) 0, oklch(var(--shade-lch) / .46) 40%, oklch(var(--shade-lch) / .3) 54%, oklch(var(--shade-lch) / .1) 64%, transparent 72%); }
 }
-@media (max-width: 520px) { .hint { display: none; } #go { bottom: 5rem; } }
+@media (max-width: 520px) { #go { bottom: 5rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* From page to page: the next one is a window that opens over this one. Browsers without it just change the page. */
@@ -93,3 +94,7 @@ body.film::after { opacity: 0; }
 }
 @keyframes page-open { from { clip-path: inset(50% 32% 50% 32% round 3px); } to { clip-path: inset(0 round 0); } }
 @keyframes page-under { to { filter: brightness(.45); } }
+/* the long words fold away: on a phone they start folded, so they never lie on the city */
+.more { margin-top: .5rem; } .more summary { width: fit-content; min-height: 44px; display: flex; align-items: center; gap: .5em; cursor: pointer; color: var(--bone); font-size: .95rem; } .more summary::before { content: "+"; color: var(--lamp); font-weight: 600; } .more[open] summary::before { content: "\2212"; } .more summary::-webkit-details-marker { display: none; }
+.more summary:focus-visible { outline: 2px solid var(--accent-night); outline-offset: 2px; }
+@media (max-width: 520px) { .back { inset-inline: .75rem; justify-content: flex-end; } .back a { white-space: nowrap; padding-inline: .6rem; font-size: .85rem; } .back a:last-child span { display: none; } body:has(#mine:not([hidden])) :is(p:has(#dream), .more) { display: none; } }   /* nothing over the window that was found */

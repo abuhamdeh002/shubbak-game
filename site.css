@@ -139,6 +139,9 @@ code, kbd, samp, .chapter-num { font-variant-numeric: slashed-zero; }
 .top .wrap { width: auto; margin: 0; padding: 12px clamp(12px, 2vw, 24px); display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .top a, .top button { pointer-events: auto; }
 .top { transition: translate var(--base); } .top.away:not(:focus-within) { translate: 0 calc(-100% - 12px); }
+/* once the page moves the bar has a ground of its own: words go under it, never through its buttons */
+.top::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * env(safe-area-inset-top)) 0 0; background: var(--night); box-shadow: 0 10px 24px -12px #0d0a16b3; opacity: 0; transition: opacity var(--base); } .top.past::before { opacity: 1; }
+.top-sign { margin-inline-end: auto; display: grid; align-items: center; min-height: 44px; color: var(--bone); font: 600 1.75rem/1.2 "Reem Kufi", sans-serif; text-decoration: none; transition: opacity var(--base), visibility var(--base); } .top:not(.past) .top-sign { opacity: 0; visibility: hidden; } @media (max-width: 640px) { .top-sign { display: none; } }
 .top .menu { order: 3; }
 .sign {
   display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px;
@@ -484,8 +487,8 @@ code, kbd, samp { font-variant-numeric: slashed-zero; font-feature-settings: "ze
 [dir="rtl"] .window-bar .tag { letter-spacing: 0; text-transform: none; }
 
 /* Reem Kufi has a narrow space: open it up, more so in Arabic where words otherwise run together. */
-h1, h2, h3, .tagline, .brand, .maker .name, .foot .tag-line, .hero-words .line, .over-harbour, .hoop b, .facts strong { word-spacing: .12em; }
-[dir="rtl"] :is(.hero-words .line, .over-harbour, .hoop b, .facts strong) { word-spacing: .3em; }
+h1, h2, h3, .tagline, .brand, .maker .name, .foot .tag-line, .hero-words .line, .hoop b, .facts strong { word-spacing: .12em; }
+[dir="rtl"] :is(.hero-words .line, .hoop b, .facts strong) { word-spacing: .3em; }
 [dir="rtl"] h2, [dir="rtl"] .tagline, [dir="rtl"] .maker .name, [dir="rtl"] .foot .tag-line,
 [dir="rtl"] .brand { word-spacing: .3em; line-height: 1.45; }
 /* Small Arabic headings read better in Readex Pro bold (same fix as the game's settings). */

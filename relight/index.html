@@ -24,7 +24,7 @@
 <meta property="og:description" content="Jaffa at night, dark. Every player who finishes SHUBBAK lights one window.">
 <meta property="og:image" content="https://abuhamdeh002.github.io/shubbak-game/assets/og.jpg?v=5073a714">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="relight.css?v=8ea48e69">
+<link rel="stylesheet" href="relight.css?v=17a20547">
 </head>
 <body>
 <img id="still" src="media/jaffa-dark.webp?v=e1a8a47a" alt="" width="1920" height="1080">
@@ -41,18 +41,22 @@
     <button type="button" class="quiet" id="share" hidden>Copy link</button>
   </form>
   <p id="found" aria-live="polite"></p>
-  <p>Each window is also one stitch on the water. When all 788 are lit, the sea carries the 14 tatreez motifs of the game.</p>
   <p><button type="button" class="quiet" id="dream" aria-pressed="false" hidden>See it with every window lit</button></p>
-  <p class="hint">Scroll or pinch to zoom, drag to look around, and tap any window to see its number.</p>
+  <details class="more" open>
+    <summary>How it fills</summary>
+    <p>Jaffa fills first: 788 windows, and each is also one stitch on the water. When all 788 are lit, the sea carries the 14 tatreez motifs of the game. Then the light goes inland, over a thousand hills with a thousand windows each. There is room for a million.</p>
+    <p class="hint">Scroll or pinch to zoom, drag to look around, tap a window to see its number, and tap a hill to fly to it.</p>
+  </details>
 </main>
 <span class="ring" id="mine" hidden></span><span class="ring" id="tap" hidden></span>
 <p class="tip" id="pick" aria-live="polite" hidden></p>
 <div class="zoom">
+  <button type="button" class="quiet" id="home" hidden>Back to Jaffa</button>
   <button type="button" class="quiet" id="zin" aria-label="Zoom in">+</button>
   <button type="button" class="quiet" id="zout" aria-label="Zoom out">&minus;</button>
   <button type="button" class="quiet" id="zreset">Reset view</button>
 </div>
-<nav class="back"><!-- store:top --><a class="btn btn-primary top-wish" href="../play/" data-play>Play the first puzzles</a><!-- /store:top --><a id="lang" href="../ar/relight/" hreflang="ar" lang="ar">العربية</a><a href="../">SHUBBAK · <span lang="ar">شبّاك</span></a></nav>
+<nav class="back"><!-- store:top --><a class="btn btn-primary top-wish" href="../play/" data-play>Play the first puzzles</a><!-- /store:top --><a id="lang" href="../ar/relight/" hreflang="ar" lang="ar">العربية</a><a href="../">SHUBBAK<span lang="ar">· شبّاك</span></a></nav>
 <div id="intro" hidden>
   <img id="closed" src="media/room-closed.webp?v=2cf54c19" alt="Sitti's window at night: closed blue shutters, an oil lamp, basil in a tin, a tatreez cloth and the key of the house" width="1600" height="900">
   <canvas id="room" aria-hidden="true"></canvas>
@@ -60,8 +64,8 @@
   <div id="trip"></div>
   <button type="button" class="quiet" id="skip">Skip</button>
 </div>
-<script src="jaffa.js?v=8ea48e69"></script>
-<script src="room.js?v=8ea48e69"></script>
-<script src="relight.js?v=8ea48e69"></script>
+<script src="jaffa.js?v=17a20547"></script>
+<script src="room.js?v=17a20547"></script>
+<script src="relight.js?v=17a20547"></script>
 </body>
 </html>

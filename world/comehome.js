@@ -26,7 +26,7 @@ export async function comehome(scene, root, places, { rtl = false, late = () => 
     const [, , w, h] = rect, pad = 40, town = await picture(src), iw = w - 2 * RIM, ih = h - BAR - RIM, sw = Math.min(town.width, iw / ih * town.height), sh = sw * ih / iw; await turn();
     const c = sheet((w + 2 * pad) * s, (h + 2 * pad) * s), q = c.getContext("2d"); q.scale(s, s); q.translate(pad, pad);
     q.save(); q.shadowColor = "#0a0814cc"; q.shadowBlur = 26 * s; q.shadowOffsetY = 12 * s; q.fillStyle = "#1c120d"; q.fillRect(0, 0, w, h); q.restore();
-    q.save(); q.beginPath(); q.rect(0, 0, w, h); q.rect(RIM, BAR, w - 2 * RIM, h - BAR - RIM); q.clip("evenodd"); q.fillStyle = q.createPattern(wood, "repeat"); q.save(); q.scale(0.5, 0.5); q.fillRect(0, 0, w * 2, h * 2); q.restore();
+    q.save(); q.beginPath(); q.rect(0, 0, w, h); q.rect(RIM, BAR, w - 2 * RIM, h - BAR - RIM); q.clip("evenodd"); for (let y = 0; y < h; y += wood.height / 2) for (let x = 0; x < w; x += wood.width / 2) q.drawImage(wood, x, y, wood.width / 2, wood.height / 2);      // laid as planks: a pattern makes the page wait for the graphics card
     q.fillStyle = "#1a0d0899"; q.fillRect(0, 0, w, h); q.restore(); q.strokeStyle = "#0b0706"; q.lineWidth = 1.5; q.strokeRect(0.75, 0.75, w - 1.5, h - 1.5); q.strokeRect(RIM, BAR, w - 2 * RIM, h - BAR - RIM);
     q.fillStyle = "#8d8a96"; for (const x of [8, w - 8]) { q.beginPath(); q.arc(x, 8, 2, 0, 7); q.fill(); }
     q.imageSmoothingQuality = "high"; q.drawImage(town, (town.width - sw) / 2, (town.height - sh) / 2, sw, sh, RIM, BAR, iw, ih); town.close();

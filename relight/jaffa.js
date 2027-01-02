@@ -3,10 +3,18 @@
 // with its true glow on the stone around it. The sky, the sea and its reflections are computed for every frame.
 // Each window owns one stitch of the game's 14 tatreez motifs (788 stitches), laid as light on the water.
 //
-// jaffa(canvas, { media, motifs, moon }) resolves to a scene: { slots, stitch(n), light(n, amount), draw(view, seconds), pace(ms) }
+// jaffa(canvas, { media, motifs, moon }) resolves to a scene: { slots, stitch(n), light(n, amount), draw(view, seconds, cam, count), pace(ms), more() }
+// more() brings the thousand hills behind the city (land.js): then cam moves over the land, and count windows are lit in all.
 // The picture is 1600 x 900 units; the water line is at 600.
 "use strict";
 const JAFFA = { W: 1600, H: 900, SEA: 600, V: (document.currentScript.src.match(/\?.*/) || [""])[0] };   // V: the published version, passed on to the media
+
+/** Waits until a program is built. Any question put to a busy graphics card stops the page, so the first one comes only when it has caught up. */
+async function linked(gl, prog) {
+  const turn = (ms) => new Promise((ok) => setTimeout(ok, ms)), mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), par = gl.getExtension("KHR_parallel_shader_compile"); gl.flush();
+  for (let i = 0; mark && i < 250 && !gl.isContextLost(); i++) { await turn(12); if (gl.getSyncParameter(mark, gl.SYNC_STATUS) === gl.SIGNALED) break; }
+  gl.deleteSync(mark); if (par) while (!gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR) && !gl.isContextLost()) await turn(12);
+}
 
 async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how far across the picture it hangs
   const { W, SEA, V } = JAFFA;
@@ -101,9 +109,10 @@ async function jaffa(canvas, { media, motifs, moon = 1330 }) {   // moon: how fa
 void main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }`));
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `#version 300 es
 precision highp float;
-uniform sampler2D uNight, uLamps, uMask, uShare, uCloth, uBoats;
+uniform sampler2D uNight, uLamps, uMask, uShare, uCloth, uBoats, uLand;
 uniform vec3 uView;     // page units per device pixel, and the page point at the top left
 uniform vec2 uRes; uniform float uT;
+uniform vec3 uHome, uMove, uCam; uniform vec2 uFar;   // the same for the sky and the land behind; from the city's picture to theirs; is the land here, is the city behind us
 out vec4 outColor;
 const float SEA = 600., HORIZON = 425.03, EYE = 28., F = 2687.5;
 const vec2 CITY = vec2(1600., 600.);
@@ -128,7 +137,7 @@ vec3 sky(vec2 p, bool full) {
   for (int k = 0; k < 3; k++) {
     float g = k == 0 ? 46. : k == 1 ? 24. : 13.; vec2 q = p / g + float(k) * 17.3, id = floor(q); float h = hash(id + 3.1);
     if (h > (k == 0 ? .78 : k == 1 ? .80 : .78)) {
-      vec2 at = .15 + .7 * vec2(hash(id + 1.7), hash(id + 9.2)); float r = length(fract(q) - at) * g, w = max(.42, .6 * uView.x), b = pow(hash(id + 5.5), 3.) * (k == 0 ? 1.5 : k == 1 ? .6 : .26) + .05;
+      vec2 at = .15 + .7 * vec2(hash(id + 1.7), hash(id + 9.2)); float r = length(fract(q) - at) * g, w = max(.42, .6 * uHome.x), b = pow(hash(id + 5.5), 3.) * (k == 0 ? 1.5 : k == 1 ? .6 : .26) + .05;
       float tw = 1. + .35 * sin(uT * (1.2 + 3. * h) + h * 90.) * (1. - up * .6);
       float v = b * tw * exp(-r * r / (w * w)) * (.36 / (w * w)) ;
       tint += v * mix(vec3(1., .82, .62), vec3(.72, .84, 1.), hash(id + 2.2));
@@ -137,7 +146,7 @@ vec3 sky(vec2 p, bool full) {
   c += tint * (1. - .85 * cl) * smoothstep(.02, .35, up) * smoothstep(MR + 1., MR + 16., d);
   // the moon: a lit crescent on a ball that earthlight just shows
   if (d < MR + 1.5) {
-    float edge = smoothstep(MR + .6 * uView.x, MR - .6 * uView.x, d); vec3 n = vec3(m / MR, sqrt(max(0., 1. - dot(m, m) / (MR * MR))));
+    float edge = smoothstep(MR + .6 * uHome.x, MR - .6 * uHome.x, d); vec3 n = vec3(m / MR, sqrt(max(0., 1. - dot(m, m) / (MR * MR))));
     float sunny = smoothstep(-.02, .30, dot(n, normalize(vec3(.78, .30, -.34))));
     float seas = .62 + .38 * smoothstep(.30, .62, fbm(n.xy * 2.3 + 4.)) + .12 * (fbm(n.xy * 9.) - .5);
     c = mix(c, vec3(1., .965, .88) * seas * (1.7 * sunny + .022), edge);
@@ -146,11 +155,25 @@ vec3 sky(vec2 p, bool full) {
   return c;
 }
 
+// the sky, and the land under it
+vec3 back(vec2 q, float lod, bool full) {
+  vec3 s = sky(q, full); if (uFar.x == 0.) return s;
+  float fall = q.y - 236.; if (fall > -6.) {                          // the ground between the hills: fields and terrace walls under the moon, rising gently to the horizon
+    float d = max(uCam.y + 75. - .0703 * uCam.z, 20.) * F / max(fall, 1.), foot = d / F * uHome.x; vec2 w = vec2((q.x - 800.) * d / F + uCam.x, d + uCam.z);
+    float fields = mix(.5, vnoise(w * vec2(.011, .007)), exp(-foot * .012)), wall = w.y * .055 + 1.6 * vnoise(w * .012), line = smoothstep(.16, .04, abs(fract(wall) - .5)) * exp(-foot * foot * 40.);
+    float trees = smoothstep(.62, .78, vnoise(w * .11)) * exp(-foot * foot * 9.), air = exp(-d / 7000.);
+    vec3 g = vec3(.0120, .0145, .0165) * (.35 + 1.2 * fields) * (1. - .6 * trees) + vec3(.004, .0044, .0053) * line; g *= 1. + .9 * smoothstep(200., 1200., uCam.z); s = mix(s, mix(s * .9 + vec3(.002, .003, .006), g, air), smoothstep(-6., 5., fall) * (1. - smoothstep(7600., 9300., w.y) * smoothstep(900., 2200., d)) * uFar.x);      // no empty fields behind the last hill
+  }
+  vec2 uv = (q - uHome.yz) / uHome.x / uRes; if (uv.y < 0. || uv.y > 1.) return s;
+  vec4 l = lod < 0. ? texture(uLand, vec2(uv.x, 1. - uv.y)) : textureLod(uLand, vec2(uv.x, 1. - uv.y), lod + .4); l *= uFar.x;
+  return s * (1. - l.a) + l.rgb * l.rgb * 2. / max(l.a, .02);
+}
+
 float glow(vec2 p) { return texture(uShare, p / CITY).r * 2.008; }
 // city and sky at a point above the water line; lod blurs the city
 vec3 scene(vec2 p, float lod, bool full) {
-  vec2 uv = vec2(p.x, max(p.y, 0.)) / CITY; vec3 s = sky(p, full);
-  if (p.y < 0.) return s;
+  vec2 uv = vec2(p.x, max(p.y, 0.)) / CITY; vec3 s = back(p * uMove.x + uMove.yz, lod, full);
+  if (p.y < 0. || p.x < 0. || p.x > 1600.) return s;
   vec3 a = lod < 0. ? texture(uNight, uv).rgb : textureLod(uNight, uv, lod).rgb, b = lod < 0. ? texture(uLamps, uv).rgb : textureLod(uLamps, uv, lod).rgb;
   float k = lod < 0. ? texture(uMask, uv).r : textureLod(uMask, uv, lod).r;
   return s * (1. - k) + a * a + b * b * (lod < 0. ? 2.3 : 3.6) * glow(p);
@@ -219,22 +242,29 @@ vec4 boat(vec2 p) {
 
 void main() {
   vec2 p = uView.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uView.x;
-  vec3 c = p.y < SEA ? scene(p, -1., true) : water(p);
-  vec4 b = p.y > 520. && p.y < 690. ? boat(p) : vec4(0.); b.rgb *= b.rgb; c = c * (1. - b.a) + b.rgb;
+  vec2 q = p * uMove.x + uMove.yz; vec3 c = vec3(0.);
+  if (uFar.y < 1.) {
+    c = p.y < SEA ? scene(p, -1., true) : water(p);
+    vec4 b = p.y > 520. && p.y < 690. ? boat(p) : vec4(0.); b.rgb *= b.rgb; c = c * (1. - b.a) + b.rgb;
+  }
+  if (uFar.y > 0.) c = mix(c, back(uHome.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uHome.x, -1., true), uFar.y);
   // film: a soft shoulder that keeps lamp colour, a slight vignette, and grain so dark blues never band
   c *= 1.18; c = mix(c * c * 3.2, c, smoothstep(0., .22, max(c.r, max(c.g, c.b)))); float l = max(c.r, max(c.g, c.b)); vec3 k = c / max(l, 1e-4); l = 1. - exp(-l * 1.12); c = mix(k * l, 1. - exp(-c * 1.12), .35);
-  vec2 v = (p - vec2(800., 430.)) / vec2(1150., 800.); c *= 1. - .30 * min(dot(v, v), 1.3);
+  if (uFar.y > 0.) q = uHome.yz + vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) * uHome.x; vec2 v = (q - vec2(800., 430.)) / vec2(1150., 800.); c *= 1. - .30 * min(dot(v, v), 1.3);
   c = pow(max(c, 0.), vec3(1. / 2.2));
   outColor = vec4(c + (hash(gl_FragCoord.xy + fract(uT) * 61.) - .5) * .012, 1.);
 }`));
   gl.linkProgram(prog);
-  const par = gl.getExtension("KHR_parallel_shader_compile"); if (par) while (!gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR) && !gl.isContextLost()) await new Promise((ok) => setTimeout(ok, 12));
+  await linked(gl, prog);
   await rest(); removeEventListener("scroll", scrolls);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error([...gl.getAttachedShaders(prog) ?? []].map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const at = (n) => gl.getUniformLocation(prog, n);
   ["uNight", "uLamps", "uMask", "uShare", "uCloth", "uBoats"].forEach((n, i) => gl.uniform1i(at(n), i));
-  const uView = at("uView"), uRes = at("uRes"), uT = at("uT");
+  const spare = 6; gl.uniform1i(at("uLand"), 12);
+  const uView = at("uView"), uRes = at("uRes"), uT = at("uT"), uHome = at("uHome"), uCam = at("uCam"), uMove = at("uMove"), uFar = at("uFar"), still = { x: 0, y: 0, z: 0 };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;      // then the clock stands still, and nothing may wait for it
+  let hills = null, coming = null, came = 0;
 
   // How sharp this computer can paint and stay smooth: 1, or less once frames keep taking over 38 ms (a phone held at 30 fps is fine).
   // A covered window also runs slow, so once frames are quick again it tries full sharpness, twice at most.
@@ -250,14 +280,19 @@ void main() {
 
   return {
     slots, light, aim, pace,
+    get land() { return hills; },
+    more: () => coming ??= (async () => { if (!window.jaffaLand) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = media + "../land.js" + V; s.onload = ok; s.onerror = no; document.head.append(s); }); return hills = await jaffaLand(gl, { media, size, image, rest, V, unit: spare }); })(),
     due: (ms) => ms - before > 12,   // fast screens ask 120 to 240 times a second; about 60 to 80 is plenty
     stitch: (n) => stitches[n - 1],
-    // view: { k, x, y } = device pixels per page unit, and where the page's corner lands
-    draw(view, seconds) {
+    // view: { k, x, y } = device pixels per page unit, and where the page's corner lands; cam: how far we have flown (land.js); count: windows lit in all
+    draw(view, seconds, cam = still, count = 0) {
       follow(); upload();
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform3f(uView, 1 / view.k, -view.x / view.k, -view.y / view.k); gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uT, seconds % 3600);
+      if (hills) { hills.draw(view, cam, count, canvas.width, canvas.height); came ||= seconds; }
+      const d = Math.max(30, 430 - cam.z), f = 430 / d, ox = 800 * (1 - f) - cam.x * 2687.5 / d, oy = 425.03 * (1 - f) + cam.y * 2687.5 / d, gone = Math.min(1, Math.max(0, (200 - 430 + cam.z) / 110));
+      gl.useProgram(prog); gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform3f(uView, 1 / (view.k * f), (-view.x / view.k - ox) / f, (-view.y / view.k - oy) / f); gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform3f(uHome, 1 / view.k, -view.x / view.k, -view.y / view.k); gl.uniform3f(uMove, f, ox, oy); gl.uniform2f(uFar, !hills ? 0 : calm ? 1 : Math.min(1, Math.max(.001, seconds - came) / 1.2), gone);
+      gl.uniform3f(uCam, cam.x, cam.y, cam.z); gl.uniform1f(uT, seconds % 3600);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };

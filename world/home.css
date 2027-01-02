@@ -2,8 +2,8 @@
 #world { position: fixed; inset: 0; width: 100vw; height: 100lvh; z-index: 3; pointer-events: none; }
 .hero2 { position: relative; z-index: 2; padding: 0; background: #0d1226; color: var(--bone); }
 /* where the window hangs before the script runs: the same sums as Room.measure() in home.js */
-.hero2 .first { --m: min(max(19.788vw, 35.18svh), 39.216svh, 27.16vw); --x: 70vw; --y: 80svh; --kx: calc(var(--x) - 1.5 * var(--m)); --ky: calc(var(--y) - .55 * var(--m)); position: relative; height: 100svh; min-height: 460px; overflow: clip; }
-[dir="rtl"] .hero2 .first { --x: 30vw; --kx: calc(var(--x) + 1.5 * var(--m)); }
+.hero2 .first { --m: min(max(19.788vw, 35.18svh), 39.216svh, 27.16vw); --x0: 70vw; --y0: 80svh; --x: var(--x0); --y: var(--y0); --s: calc(var(--m) * .0083333); position: relative; height: 100svh; min-height: 460px; overflow: clip; }
+[dir="rtl"] .hero2 .first { --x0: 30vw; }
 .hero2.live { height: 360svh; }
 .live .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .live .first { position: absolute; inset: 0; height: auto; min-height: 0; }
@@ -25,23 +25,32 @@
 .hero2 .leaf { animation: leaf-left 1.6s .35s cubic-bezier(.5, 0, .1, 1) both; } .hero2 .leaf.right { animation: leaf-right 1.6s .45s cubic-bezier(.5, 0, .1, 1) both; }
 @keyframes leaf-left { to { transform: rotateY(96deg); filter: brightness(.45); } }
 @keyframes leaf-right { to { transform: rotateY(-96deg); filter: brightness(.45); } }
-/* he sits here until the engine draws him in the same spot */
-.hero2 .sitti .sits { inset: auto; width: calc(.3125 * var(--m)); height: calc(.425 * var(--m)); left: calc(1.2125 * var(--m)); top: calc(1.9396 * var(--m)); transform-origin: 49.3% 100%; transform: scaleX(-1); }
-[dir="rtl"] .hero2 .sitti .sits { left: calc(.9791 * var(--m)); transform: none; }
+/* his road: one stone for every word, in a row that ends at her sill. The stones of "a way" are gone today; a light remembers them */
+.way { --edge: max(var(--gutter), calc((100vw - 1280px) / 2)); position: absolute; top: var(--y0); inset-inline-start: var(--edge); width: calc(var(--x0) - .765 * var(--m) - var(--edge)); margin: 0; container-type: inline-size; }
+[dir="rtl"] .way { width: calc(100vw - var(--x0) - .765 * var(--m) - var(--edge)); }
+.way, .gone { display: flex; gap: .4cqi; } .gone { flex: 2 1 auto; position: relative; }
+.st { flex: 1 1 auto; text-align: center; white-space: nowrap; padding-inline: .3em; font: 600 6.5cqi/1.7 "Reem Kufi", sans-serif; word-spacing: 0; color: #2a1b14; text-shadow: 0 .03em 0 rgb(255 240 215 / .5); background: 50% / 100% 100% no-repeat; filter: brightness(.86) drop-shadow(0 .1em .1em rgb(13 10 22 / .55)); }
+[dir="rtl"] .st { font-size: 8.6cqi; line-height: 1.5; }
+.st-1 { background-image: url(../relight/media/loose/stone-1.webp); } .st-2 { background-image: url(../relight/media/loose/stone-2.webp); } .st-3 { background-image: url(../relight/media/loose/stone-3.webp); } .st-4 { background-image: url(../relight/media/loose/stone-4.webp); } .st-5 { background-image: url(../relight/media/loose/stone-5.webp); }
+.js .hero2:not(.still, .mended) .gone .st, .js .hero2.gifted:not(.still, .mended) .gift { opacity: 0; }
+.js .hero2:not(.still, .mended) .gone .st { filter: brightness(1.05) sepia(.75) saturate(1.5) drop-shadow(0 0 .35em rgb(255 190 90 / .55)); color: #7c170f; }
+.js .hero2:not(.still, .mended, .tried) .gone .st { animation: remember 7s 2.6s ease-in-out infinite; } @keyframes remember { 0%, 58%, 100% { opacity: 0; } 12%, 34% { opacity: .8; } }
+.hero2.mended .st { transition: opacity 1.2s, filter 2s; } .hero2.mended .way .st { filter: brightness(1) sepia(.25) drop-shadow(0 .1em .1em rgb(13 10 22 / .55)); } .hero2.mended .gone .st { color: #8e1b12; }
+/* he sits at the gap, under the key, until the engine draws him in the same spot. --gap, --at: set by page.js from the stones */
+.by-way { position: absolute; left: 0; top: var(--y0); } .js .hero2:not(.placed) .by-way { visibility: hidden; }
+.by-way .sits { position: absolute; width: calc(37.5 * var(--s)); height: calc(51 * var(--s)); left: calc(var(--at, 0px) - 18.5 * var(--s)); top: calc(-49.3 * var(--s)); max-width: none; } [dir="rtl"] .by-way .sits { transform: scaleX(-1); left: calc(var(--at, 0px) - 19 * var(--s)); }
 .awake .sits { visibility: hidden; }
-.hero2 .nail-key { position: absolute; left: 0; top: 0; width: calc(.42 * var(--m)); transform: translate(calc(var(--kx) - 50%), calc(var(--ky) - 19%)); transition: opacity .4s; }
+.nail-key { position: absolute; width: calc(50.4 * var(--s)); max-width: none; left: calc(var(--gap, 0px) - 25.2 * var(--s)); top: calc(-78.5 * var(--s)); transition: opacity .4s; }
 .hero2.has-key .nail-key { opacity: 0; }
-.hero-words { position: absolute; z-index: 2; inset-inline-start: max(var(--gutter), calc((100vw - 1280px) / 2)); top: 17svh; width: min(31rem, 40vw); transition: opacity .3s .14s, transform .5s .14s; }
+.hero-words { position: absolute; z-index: 2; inset-inline-start: max(var(--gutter), calc((100vw - 1280px) / 2)); top: 11svh; width: min(31rem, 40vw); transition: opacity .3s .14s, transform .5s .14s; }
 .hero-words h1 { margin: 0 0 1.4rem; line-height: 1; font-weight: 500; display: flex; align-items: center; gap: 1.1rem; }
 .hero-words h1 span { font: 500 clamp(4rem, 7.4vw, 6.6rem)/1.15 "Reem Kufi", sans-serif; }
 .hero-words h1 b { font: 500 clamp(1.1rem, 1.7vw, 1.5rem)/1 "Reem Kufi", sans-serif; letter-spacing: .34em; padding-inline-start: 1.1rem; border-inline-start: 2px solid var(--red); padding-block: .5em; }
 .hero-words .line { font: 500 clamp(1.7rem, 2.75vw, 2.5rem)/1.22 "Reem Kufi", sans-serif; margin: 0 0 1.9rem; text-wrap: balance; }
 [dir="rtl"] .hero-words .line { font-family: "Readex Pro", sans-serif; font-weight: 500; line-height: 1.6; font-size: clamp(1.5rem, 2.3vw, 2.1rem); }
 .walking .hero-words { transition: opacity .2s, transform .5s; opacity: 0; transform: translateY(-24px); pointer-events: none; }
-/* a line over the harbour, while the room is behind us and the street is not here yet */
-.over-harbour { display: none; } .live .over-harbour { display: block; position: absolute; z-index: 2; inset-inline: var(--gutter); top: 13svh; margin: 0; text-align: center; text-wrap: balance; font: 500 clamp(2.2rem, 4.8vw, 4.4rem)/1.2 "Reem Kufi", sans-serif; opacity: 0; translate: 0 18px; transition: opacity .3s, translate .6s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
-.live.harbour .over-harbour { opacity: 1; translate: 0; }
-.hero-words .btn { font-size: 1.25rem; padding: 1.05rem 2rem; }
+.hero-words .btn { font-size: clamp(1rem, 1.4vw, 1.25rem); padding: 1.05rem clamp(1.1rem, 2vw, 2rem); white-space: nowrap; } .first-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; width: max-content; max-width: 48vw; } .first-cta [hidden] { display: none; }
+.hung { cursor: default; touch-action: auto; pointer-events: none; }
 /* on the bar of the first window, until somebody has moved it */
 .pull { position: absolute; inset-inline-end: calc(var(--bar) * .2); top: calc(var(--bar) * .5); translate: 0 -50%; padding: .2em .6em; border-radius: 99px; background: var(--red); color: var(--ink); font: 600 clamp(.875rem, calc(var(--bar) * .32), 1.125rem)/1.5 "Readex Pro", sans-serif; white-space: nowrap; pointer-events: none; animation: pull 1.5s cubic-bezier(.4, 0, .3, 1) infinite; }
 @keyframes pull { 0%, 45%, 100% { transform: none; } 20% { transform: translateX(-9px); } }
@@ -59,9 +68,13 @@
 .live .act .cta { justify-content: start; } .live .act:last-of-type .btn-primary { font-size: 1.25rem; padding: .75em 1.6em; } .act .soon { color: inherit; margin: 0 !important; }
 .hole { position: absolute; left: 0; top: 0; z-index: 5; cursor: grab; touch-action: none; outline-offset: 4px; }
 @media (max-aspect-ratio: 17/20) {
-  .hero2 .first, [dir="rtl"] .hero2 .first { --m: min(47.619vw, max((100svh - 330px) / 2.22, 120px)); --x: 50vw; --y: calc(100svh - .3 * var(--m)); --kx: 24px; } [dir="rtl"] .hero2 .first { --kx: calc(100vw - 24px); }
+  .hero2 .first, [dir="rtl"] .hero2 .first { --s: calc(100vw / 270); --y1: calc(190px + 72 * var(--s)); --m: min(47.619vw, max((100svh - 154px - var(--y1) - 10vw) / 1.887, 90px)); --x0: 50vw; --y0: calc(100svh - 140px); }
+  .way, [dir="rtl"] .way { top: var(--y1); inset-inline: 8px; width: auto; } .by-way { top: var(--y1); } .st { font-size: 6.5cqi; padding-inline: .25em; } .hero2.tried:not(.mended) .line { opacity: 0; } .pull { top: calc(var(--bar) * 1.95); }
   .hero2 .wall { background-image: url(../relight/media/loose/tall.webp); }
   .live .acts { text-align: center; } .live .act { inset-inline: 22px; width: auto; } .live .act .cta { justify-content: center; } .live .act p { font-size: 1.125rem; margin-inline: auto; }
-  .hero-words { inset-inline: 22px; width: auto; top: 76px; text-align: center; } .hero-words h1 { justify-content: center; margin-bottom: .8rem; } .hero-words h1 span { font-size: min(3.6rem, 15.5vw); } .hero-words h1 b { font-size: min(1.1rem, 4.6vw); } .hero-words .line { font-size: 1.5rem; margin-bottom: 1rem; }
+  .hero-words { inset-inline: 16px; width: auto; top: 70px; text-align: center; } .first-cta { position: absolute; top: calc(100svh - 70px - 134px); inset-inline: 0; width: auto; max-width: none; flex-direction: column; gap: 10px; } .hero-words .btn { font-size: 1.125rem; padding: .8rem 1.4rem; min-width: min(20rem, 100%); } .hero-words h1 { justify-content: center; margin-bottom: .8rem; } .hero-words h1 span { font-size: min(2.9rem, 13vw); } .hero-words h1 b { font-size: min(1.1rem, 4.6vw); } .hero-words .line, [dir="rtl"] .hero-words .line { font-size: 1.2rem; line-height: 1.4; margin: 0; transition: opacity .3s; }
+}
+@media (min-aspect-ratio: 17/20) and (max-height: 720px) {      /* a low screen: the words make room for the windows over the row */
+  .hero-words { top: 7svh; } .hero-words h1 { margin-bottom: 1.6svh; } .hero-words h1 span { font-size: 12.5svh; } .hero-words h1 b { font-size: 3svh; } .hero-words .line, [dir="rtl"] .hero-words .line { font-size: 5.2svh; margin-bottom: 2.4svh; } .hero-words .btn { font-size: 1rem; padding: .7rem 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .hero2 .leaf { transition: none; } }

@@ -1,29 +1,57 @@
-// The front page. First Sitti's room at evening: a stone window the visitor can take hold of, a boy on its sill, a key on the wall.
+// The front page. First Sitti's room at evening: a stone window the visitor can take hold of, and a row of stones that runs to its sill.
+// A word is cut into each: "Every window is a way home." Two of them are gone, and he sits at the gap until a window of the past lies over it.
 // Then through the window, over Jaffa, into the street of today, where the page itself is the first window of the level.
 
 const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), mix = (a, b, k) => a + (b - a) * k;
 const soft = (k) => k * k * k * (k * (k * 6 - 15) + 10), out = (k) => 1 - (1 - k) ** 3;
 const SILL = 92, MAN = 0.30 / 36;                             // the sill's half in world units; metres per unit: he is 30 cm tall here
 const THREAD = [0.72, 0.12, 0.08];
+export const TALL = 0.85;                                     // narrower than this: a phone, the row runs above the window
 
 /** Sitti's window: where it hangs, the hand that moves it, the walk through it. */
 export class Room {
-  constructor(root, way) {
-    this.root = root; this.way = way; this.pin = root.querySelector(".pin"); this.room = root.querySelector(".room"); this.stones = root.querySelector(".sitti"); this.city = root.querySelector(".city");
+  constructor(root, way, gift = null) {
+    this.root = root; this.way = way; this.pin = root.querySelector(".pin"); this.room = root.querySelector(".room"); this.stones = root.querySelector(".sitti"); this.city = root.querySelector(".city"); this.stonesRow = root.querySelector(".way"); this.gift = gift;
     this.dx = this.dy = this.vx = this.vy = 0; this.walked = 0; this.measure(); this.#hand();
   }
 
   measure() {
-    const W = this.W = innerWidth, H = this.H = this.pin.clientHeight, tall = this.tall = W / H < 0.85;
-    this.m = tall ? Math.min(W / 2.1, Math.max((H - 330) / 2.22, 120)) : Math.min(Math.max(W / 5.0535, H / 2.8426), H / 2.55, W * 0.44 / 1.62);
-    this.home = tall ? [W / 2, H - 0.3 * this.m] : [W * (this.way > 0 ? 0.7 : 0.3), H * 0.8];
-    this.s = MAN * this.m;
-    const side = this.way > 0 ? 1 : -1, far = tall ? this.home[0] - 24 : 1.5 * this.m;    // the key hangs on the side of the words
-    this.key = -side * far / this.s; this.side = side;
+    const W = this.W = innerWidth, H = this.H = this.pin.clientHeight, tall = this.tall = W / H < TALL;
+    const y1 = 190 + W * 72 / 270;                             // the same sums are in home.css
+    this.m = tall ? Math.min(W / 2.1, Math.max((H - 154 - y1 - W / 10) / 1.887, 90)) : Math.min(Math.max(W / 5.0535, H / 2.8426), H / 2.55, W * 0.44 / 1.62);
+    this.home = tall ? [W / 2, H - 140] : [W * (this.way > 0 ? 0.7 : 0.3), H * 0.8];
+    this.s = tall ? W / 270 : MAN * this.m; const side = this.side = this.way > 0 ? 1 : -1;
     this.reach = tall ? [-W * 0.12, W * 0.12] : side > 0 ? [-W * 0.13, W * 0.98 - 0.8 * this.m - this.home[0]] : [-(this.home[0] - 0.8 * this.m - W * 0.02), W * 0.13];
-    const st = this.room.style; st.setProperty("--m", this.m + "px"); st.setProperty("--kx", this.home[0] + this.key * this.s + "px"); st.setProperty("--ky", this.home[1] - 66 * this.s + "px");
-    this.pic = this.#far();
+    const st = this.room.style; st.setProperty("--m", this.m + "px");
+    this.pic = this.#far(); this.#row();
   }
+
+  /** The row of stones, in the level's own units: where it lies, its two gaps, and every word, to be cut into the stones of the past as well. */
+  #row() {
+    const { s, W, tall, home } = this, { k, tx, ty } = this.at(), pin = this.pin.getBoundingClientRect(), el = this.stonesRow, px = (x) => (x - pin.left - tx) / k;
+    const r = el.getBoundingClientRect(), top = (r.top - pin.top - ty) / k, at = this.base = tall ? [W / 2, top] : [...home], u = (x) => (px(x) - at[0]) / s;
+    const span = (q) => { const b = el.querySelector(q).getBoundingClientRect(); return [u(b.left), u(b.right)]; }, look = getComputedStyle(el.firstElementChild), size = parseFloat(look.fontSize);
+    const words = [...el.querySelectorAll(".st")].map((w) => { const t = document.createRange(); t.selectNodeContents(w.firstChild); const b = t.getBoundingClientRect(); return { text: w.textContent, x: u(b.left), w: b.width / k / s, lost: !!w.closest(".gone") }; });
+    const last = span(".way > .st:last-child"); this.row = { l: u(r.left), r: u(r.right), h: r.height / k / s, gone: span(".gone"), gift: span(".gift"), last: (last[0] + last[1]) / 2, words, font: `${look.fontWeight} SIZEpx ${look.fontFamily}`, size: size / s };
+    this.key = (this.row.gone[0] + this.row.gone[1]) / 2; this.cut = null;
+  }
+
+  /** The words of the row as a picture, for the stones of the past. */
+  #carve(world) {
+    if (this.cut) return this.cut;
+    const { l, r, h, words, font, size } = this.row, q = Math.min(this.s * Math.min(devicePixelRatio || 1, 2), 2048 / (r - l)), c = document.createElement("canvas"), x = c.getContext("2d");
+    c.width = Math.ceil((r - l) * q); c.height = Math.ceil(h * q); x.font = font.replace("SIZE", size * q); x.direction = this.side > 0 ? "ltr" : "rtl"; x.textAlign = "center";
+    for (const w of words) {
+      const m = x.measureText(w.text), y = (c.height + (m.fontBoundingBoxAscent ?? size * q * 0.9) - (m.fontBoundingBoxDescent ?? size * q * 0.3)) / 2, mid = (w.x + w.w / 2 - l) * q;
+      x.fillStyle = "rgba(38,18,6,.9)"; for (const [dx, dy] of [[0, 1.3], [-0.7, 0.4], [0.7, 0.4], [0, -0.5]]) x.fillText(w.text, mid + dx * q, y + dy * q);
+      x.fillStyle = w.lost ? "#FFF3D0" : "#E9CF98"; x.fillText(w.text, mid, y);
+    }
+    if (this.was) world.gl.deleteTexture(this.was);
+    return this.cut = { rect: [l, 0, r - l, h], t: this.was = world.picture(c) };
+  }
+
+  /** Where the visitor's own window lay when it bore him, as two numbers from 1 to 99: all that a link has to carry. */
+  note(v) { const [a, b] = this.row.gone, n = (g) => Math.round(50 + 49 * clamp(g, -1, 1)); return [n((v.x + v.w / 2 - this.key) / Math.max((v.w - b + a) / 2, 1)), n((v.y + v.h / 2 + 16) / 40)]; }
   get x() { return this.home[0] + this.dx; }
   get y() { return this.home[1] + this.dy; }
 
@@ -89,27 +117,33 @@ export class Room {
   /** That one window's middle, on the page. */
   get lantern() { const [x, y] = this.lit?.slots[this.mine] ?? [800, 440], p = this.pic; return [p.x + x * p.k, p.y + y * p.k]; }
 
-  /** His first place: the sill, and behind the wall the street as it was, on the same ground. */
+  /** His first place: the row of words and the sill; behind the wall the street as it was, on the same ground. */
   place(on) {
     const room = this;
     return this.spot = {
       root: this.pin,
       level(w, h) {
-        room.measure(); const { s, side, key, tall } = room, far = w / s, wide = tall ? 118 : 140, left = side > 0 ? key + 13 : key - 13 - wide;
-        return { s, at: [...room.home], way: -side, start: [side * 14, 0], route: [[side * 14, 0], [key + side * 9, 0]], door: null, rest: !room.woken, leap: 44, streets: [[-far, far], [-far, far]], bottom: 60,
-          blocks: [[-SILL, 0, SILL * 2, 18, 1], [-far, 0, far * 2, 70, 6]], spots: { 1: [left, -96, wide, 128], 2: [left, -96, wide, 128] } };
+        room.measure(); const { s, side, tall, row, gift, base } = room, far = w / s, gap = row.gone, end = room.end = tall ? row.last : side * 14, wide = gap[1] - gap[0] + 44;
+        const holes = room.mended ? [] : gift ? [row.gift, gap] : [gap], first = holes[0]; holes.sort((a, b) => a[0] - b[0]);
+        const stones = []; let x = tall || side > 0 ? row.l : row.l - 26; for (const [a, b] of [...holes, [row.r + (tall || side < 0 ? 0 : 26), 0]]) { if (a - x > 1) stones.push([x, 0, a - x, 18, 1]); x = b; }
+        const start = room.sat || !first ? end : side > 0 ? first[0] - 15 : first[1] + 15, own = tall ? [side > 0 ? row.l : row.r - wide, -68, wide, 104] : [side > 0 ? -60 - wide : 60, -190, wide, 104], other = row.gift[1] - row.gift[0] + 26;
+        return { s, at: [...base], way: side, start: [start, 0], route: [[start, 0], [end, 0]], door: null, rest: room.sat || !room.woken, leap: 0, streets: [[-far, far], [-far, far]], bottom: 60,
+          blocks: [[tall ? -1e5 : -SILL, 0, SILL * 2, 18, 1], [-far, 0, far * 2, 420, 6], ...stones], spots: { 1: own, 2: own },      // the first one is the sill: it goes where her window goes
+          gift: gift && [(row.gift[0] + row.gift[1]) / 2 + gift[0] * 5 - other / 2, -56 + gift[1] * 5, other, 92] };
       },
       view() {
-        const { k, tx, ty } = room.at(), { s, x, y, home } = room, u = s * k;
-        return { x: tx + (x - SILL * s) * k, y: ty + (y - 64 * s) * k, w: SILL * 2 * u, h: 76 * u, glass: true, rim: true, alpha: 1 - clamp((k - 1.25) / 0.7), cam: { s: u, at: [tx + home[0] * k, ty + home[1] * k] } };
+        const { k, tx, ty } = room.at(), { s, x, base, row, tall } = room, u = s * k, l = Math.min(base[0] + row.l * s, tall ? 1e5 : x - SILL * s), r = Math.max(base[0] + row.r * s, tall ? 0 : x + SILL * s);
+        return { x: tx + l * k, y: ty + (base[1] - 64 * s) * k, w: (r - l) * k, h: 76 * u, glass: true, rim: true, alpha: 1 - clamp((k - 1.25) / 0.7), cam: { s: u, at: [tx + base[0] * k, ty + base[1] * k] } };
       },
       scene(stage) {
-        const b = stage.boy, has = room.has, nail = [key(), -66], hand = [b.x + b.face * 3, b.y - 2];
-        function key() { return room.key; }
-        if (!has && Math.abs(b.x - nail[0]) < 13 && stage.wins.some((v) => v.fade > 0.25 && nail[0] > v.x - 2 && nail[0] < v.x + v.w + 2)) { room.has = true; room.took = stage.world.clock; b.squash = 0.6; stage.lv.route = [[nail[0] + room.side * 9, 0], [room.side * 14, 0]]; b.via = 1; on("key"); }
-        return { hung: has ? null : nail, ground: 0, far: 0, strokes: has ? (lens, seg) => rope([nail, [nail[0], -1.2], [mix(nail[0], b.x, 0.5), -1.2], [b.x - b.face * 7, -1.2], hand], seg) : null };
+        const b = stage.boy, has = room.has, nail = [room.key, -66], hand = [b.x + b.face * 3, b.y - 2], over = stage.wins.find((v) => !v.gift && v.fade > 0.25 && nail[0] > v.x - 2 && nail[0] < v.x + v.w + 2);
+        if (!has && Math.abs(b.x - nail[0]) < 13 && over) { room.has = true; b.squash = 0.6; on("key", room.note(over)); }
+        if (!room.sat && Math.abs(b.x - room.end) < 7 && b.floor && !stage.lv.rest) { room.sat = true; stage.lv.rest = true; b.face = -room.side; on("sat"); }
+        return { hung: has ? null : nail, ground: 0, far: 0, carved: room.#carve(stage.world), strokes: has ? (lens, seg) => rope([nail, [nail[0], -1.2], [mix(nail[0], b.x, 0.5), -1.2], [b.x - b.face * 7, -1.2], hand], seg) : null };
       },
-      wake(stage) { room.woken = true; stage.lv.rest = false; },
+      wake(stage) { room.woken = true; if (!room.sat) stage.lv.rest = false; },
+      /** The lost stones are back in today's row as well. */
+      mend(stage) { room.mended = true; const { gone, gift } = room.row; for (const [a, b] of [gone, gift]) stage.lv.blocks.push([a - 1, 0, b - a + 2, 18, 1]); },
     };
   }
 }

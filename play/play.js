@@ -142,6 +142,11 @@
     pause,
     continue: () => pauseCard.close(),
     over() { pauseCard.close(); tap("KeyR", "r"); },
+    async send() {
+      const b = one('[data-do="send"]'), { ask, sent } = b.dataset, url = new URL("../w/#50.50", location.href).href;
+      try { if (navigator.share && !matchMedia("(pointer: fine)").matches) await navigator.share({ title: document.title, text: ask, url }); else { await navigator.clipboard.writeText(`${ask} ${url}`); b.textContent = sent; } }
+      catch (e) { if (e.name !== "AbortError") { console.warn("The link was not sent:", e.message); prompt(ask, url); } }
+    },
     again() { endCard.close(); go("playing"); window.shubbak.again(); },
   };
   document.addEventListener("click", e => {

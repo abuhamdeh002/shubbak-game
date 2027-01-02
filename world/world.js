@@ -1,8 +1,8 @@
 // The world of the game, seen through any number of windows. The picture comes from the game's own shaders
 // (shaders.js, made by tools/site_shaders.mjs) and its own drawings (tools/site_art.py). A window is only a hole:
 // draw() is told where a window is and what time it shows, and paints that piece of the one world.
-import SHADERS from "./shaders.js?v=8ea48e69";
-import { live } from "./life.js?v=8ea48e69";
+import SHADERS from "./shaders.js?v=17a20547";
+import { live } from "./life.js?v=17a20547";
 
 export const NOW = 0, PAST = 1, NIGHT = 2, ALL = 7;
 const STILL = ["scenery", "war", "sea", "sea_past", "years", "shut", "lens_edge", "dot_strength", "angle_deg", "cell"];   // values of the city's shader that the website never changes
@@ -161,6 +161,9 @@ export class World {
     return t;
   }
 
+  /** A canvas as a picture for the scene. */
+  picture(c) { return this.#texture(c, true); }
+
   #surface(im) {
     const g = this.gl, from = this.#texture(im, false), w = im.width / 2, h = im.height / 2, t = g.createTexture();
     g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(w, h))), g.RGBA8, w, h);
@@ -270,6 +273,7 @@ export class World {
       grain_boil: this.calm ? 0 : 0.25, olive_shimmer: this.calm ? 0 : 0.5, lamp_flicker: this.calm ? 0 : 0.18 });
     if (scene.life && this.detail) { live(scene.life, lens, this.calm ? 12 : t, hz, this.seg); this.#ink(); }
     for (const b of scene.blocks) if (shows(lens, b[4]) && see(b, 8)) this.#block(b, lens);
+    if (scene.carved && lens === PAST && see(scene.carved.rect)) this.#quad("tex", scene.carved.rect, { TEXTURE: scene.carved.t, alpha: 1 });   // words cut into the stone
     if (d && see([d[0], d[1], 34, 50], 60)) this.#door(d, lens, scene.doorOpen ?? 0, scene.doorGlow ?? 1);
     if (scene.strokes) { scene.strokes(lens, this.seg, t); this.#ink(); }   // thread and dust, behind him
     if (scene.hung) this.#key(...scene.hung);

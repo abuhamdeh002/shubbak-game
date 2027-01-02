@@ -1,6 +1,6 @@
 // The rules of the game, ported from core/regions.gd, world/level.gd and world/hero.gd: the top window owns the spot,
 // only what a window shows is solid, and while no window sees him his time stands still.
-import { DOOR, HEM, shows } from "./world.js?v=8ea48e69";
+import { DOOR, HEM, shows } from "./world.js?v=17a20547";
 
 const SPEED = 230, ACCEL = 2600, AIR = 1500, G = 1500, JUMP = 560, COYOTE = 0.1, BUFFER = 0.12, HX = 8, HY = 15;
 const STEP = 1 / 60;
@@ -54,7 +54,7 @@ export class Boy {
     this.level = level; this.x = level.start[0]; this.y = level.start[1] - HY; this.vx = this.vy = 0;
     this.face = level.way; this.seen = true; this.floor = true; this.coyote = this.buf = this.fall = this.stepT = 0;
     this.squash = 0.35; this.sv = 0; this.pause = 0; this.shadow = 1; this.gone = 0; this.flying = -1; this.slide = 0;
-    this.anim = "idle"; this.t = 0; this.idle = 0; this.landT = this.turnT = 0; this.faced = this.face; this.done = this.waiting = false;
+    this.anim = level.rest ? "sit" : "idle"; this.t = 0; this.idle = 0; this.landT = this.turnT = 0; this.faced = this.face; this.done = this.waiting = false;
     this.safe = [this.x, this.y]; this.left = 0; this.px = this.x; this.py = this.y; this.hands = 0; this.via = 0; this.key = { x: 0, jump: false }; this.travel = 0;
   }
 

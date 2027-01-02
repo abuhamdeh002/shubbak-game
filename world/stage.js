@@ -1,8 +1,8 @@
 // The stage: one level, pinned to the visitor's screen. The page shows today. Every window they open, a real one of their
 // browser or one on the page, is a hole onto that same level, at the place where the window lies.
-import { NOW, PAST, ALL, TITLE, DOOR } from "./world.js?v=8ea48e69";
-import { Boy, owned } from "./boy.js?v=8ea48e69";
-import { settle } from "./life.js?v=8ea48e69";
+import { NOW, PAST, ALL, TITLE, DOOR } from "./world.js?v=17a20547";
+import { Boy, owned } from "./boy.js?v=17a20547";
+import { settle } from "./life.js?v=17a20547";
 
 export const NAMES = ["now", "past", "night"];
 const THEN = 2, DARK = 4;            // masks: solid only in the past, only at night
@@ -56,6 +56,9 @@ export class Stage {
     this.#listen(window);
   }
 
+  /** The place has other measures now: he starts it again. */
+  replace() { this.#level(true); }
+
   #level(fresh) {
     const w = innerWidth, h = innerHeight, old = this.lv;
     if (!fresh && old && old.w === w && Math.abs(old.h - h) < 120) return old;      // a phone's address bar comes and goes
@@ -67,23 +70,29 @@ export class Stage {
       for (const v of this.wins) {                                // the windows stay where they are on the screen
         if (v.el) { const k = old.s / this.lv.s; v.x = (old.at[0] + v.x * old.s - this.lv.at[0]) / this.lv.s; v.y = (old.at[1] + v.y * old.s - this.lv.at[1]) / this.lv.s; v.w *= k; v.h = (v.h - TITLE) * k + TITLE; this.#put(v); }
         v.home = undefined; v.moved = false; v.fade = 0;
+        if (v.gift && this.lv.gift) { [v.x, v.y, v.w, v.h] = this.lv.gift; v.y -= TITLE; v.h += TITLE; this.#put(v); }      // it hangs in its gap, wherever that is now
       }
     }
     return this.lv;
   }
 
   /** The page has scrolled to another place. The windows that are open now look onto that one. */
-  enter(place) { if (place === this.place) return; this.place = place; this.home = false; this.dawn = 0; this.near = 0; this.pulled = false; this.#level(true); for (const v of this.wins) if (v.el) { this.#cue(v); v.el.style.display = ""; place.root.append(v.el); const [x, y, w, h] = this.lv.spots[v.lens]; v.to = [x, y - TITLE, w, h + TITLE]; this.#put(v); } }
+  enter(place) { if (place === this.place) return; for (const v of this.wins.filter((o) => o.gift)) this.close(v); this.place = place; this.home = false; this.dawn = 0; this.near = 0; this.pulled = false; this.#level(true); for (const v of this.wins) if (v.el) { this.#cue(v); v.el.style.display = ""; place.root.append(v.el); const [x, y, w, h] = this.lv.spots[v.lens]; v.to = [x, y - TITLE, w, h + TITLE]; this.#put(v); } }
 
   // ---------------------------------------------------------------- windows
 
   /** Opens a window of the past or the night: a real one when the browser lets us, else one on the page. early: it was opened before we were here, so it has yet to find its place. */
   show(lens, real = true, early = null) {
-    const old = this.wins.find((v) => v.lens === lens);
+    const old = this.wins.find((v) => v.lens === lens && !v.gift);
     if (old) { if (old.win) old.win.focus(); else this.#top(old); return old; }
     const v = (real && this.#real(lens, early)) || this.#paper(lens); v.early = !!early;
     this.wins.unshift(v); v.born = performance.now(); this.say("open", v);
     return v;
+  }
+
+  /** A window somebody else left open: it hangs where they left it, and nobody can move it. */
+  hang(title) {
+    const v = this.#paper(1, { title, spot: this.lv.gift }); v.gift = true; v.born = performance.now(); this.wins.push(v); return v;
   }
 
   #real(lens, early) {
@@ -96,10 +105,11 @@ export class Stage {
   }
 
   /** The same window, on the page: for phones, and for browsers that block real ones. */
-  #paper(lens) {
-    const el = document.createElement("div"), title = this.words[NAMES[lens]] ?? NAMES[lens], v = { lens, el, title, rtl: this.way < 0, bar: TITLE, frame: true, hold: 0, fade: 0, swing: 0, sv: 0, seed: lens * 7 };
-    el.className = `hole hole-${NAMES[lens]}`; if (!this.pulled) this.#cue(v); el.tabIndex = 0; el.setAttribute("role", "group"); el.setAttribute("aria-label", title);
-    [v.x, v.y, v.w, v.h] = this.lv.spots[lens]; v.y -= TITLE; v.h += TITLE;
+  #paper(lens, { title = this.words[NAMES[lens]] ?? NAMES[lens], spot } = {}) {
+    const el = document.createElement("div"), v = { lens, el, title, rtl: this.way < 0, bar: TITLE, frame: true, hold: 0, fade: 0, swing: 0, sv: 0, seed: lens * 7 };
+    el.className = `hole hole-${NAMES[lens]}`; if (!this.pulled && !spot) this.#cue(v); if (!spot) el.tabIndex = 0; el.setAttribute("role", "group"); el.setAttribute("aria-label", title);
+    [v.x, v.y, v.w, v.h] = spot ?? this.lv.spots[lens]; v.y -= TITLE; v.h += TITLE;
+    if (spot) { el.classList.add("hung"); this.place.root.append(el); this.#put(v, el); return v; }
     el.addEventListener("pointerdown", (e) => {
       if (e.button) return;
       el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true }); this.#top(v); v.to = null; v.grab = [e.clientX, e.clientY, v.x, v.y]; el.classList.add("held"); e.preventDefault();

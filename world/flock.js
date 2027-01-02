@@ -81,7 +81,7 @@ void main() {
 export function flock(box, root, { rtl = false, card = null, onstate = () => {} } = {}) {
   const cv = document.createElement("canvas"); cv.className = "flock"; cv.setAttribute("aria-hidden", "true");
   const gl = cv.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "high-performance" }); if (!gl) return null;      // the card the page already uses: another one would have to be woken
-  const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); return new Proxy({}, { get: (m, n) => n === "p" ? p : (m[n] ??= gl.getUniformLocation(p, n)) }); };
+  const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); return new Proxy({}, { get: (m, n) => n === "p" ? p : (m[n] ??= gl.getUniformLocation(p, n)) }); };
   const birds = program(VS, FS), view = program(VP, FP), li = [...box.children], N = li.length, data = new Float32Array((N * 2) * PER);
   const NX = 16, NY = 6, grid = [], idx = [];
   for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) grid.push(x / NX * 2 - 1, y / NY * 2 - 1);
@@ -192,6 +192,8 @@ export function flock(box, root, { rtl = false, card = null, onstate = () => {} 
     prepare() {
       return ready ??= (async () => {
         const rest = () => new Promise((ok) => setTimeout(ok, 30)); sheet = await picture(root + "assets/flags.webp?v=9792c3bf"); await rest();
+        await rest();
+        for (const { p } of [birds, view]) if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("the flags: " + gl.getAttachedShaders(p).map((o) => gl.getShaderInfoLog(o)).join(""));      // asked only now: an early question stops the page
         const made = {}; for (const [n, s] of Object.entries(SHAPES)) { made[n] = fill(s, N); await rest(); } shapes = made;
         W = H = 8; all[0].mode = "flock"; draw(); all[0].mode = "home"; W = H = 0;
       })();
